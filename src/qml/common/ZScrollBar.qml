@@ -4,6 +4,7 @@ import Zalos
 
 T.ScrollBar {
     id: control
+    hoverEnabled: true
     implicitWidth: Theme.dp(8)
     implicitHeight: Theme.dp(8)
     minimumSize: 0.04
@@ -18,7 +19,7 @@ T.ScrollBar {
 
         states: State {
             name: "shown"
-            when: control.size < 1.0 && (control.pressed || control.active || control.policy === T.ScrollBar.AlwaysOn)
+            when: control.size < 1.0 && (control.pressed || control.hovered || control.active || control.policy === T.ScrollBar.AlwaysOn)
             PropertyChanges { control.contentItem.opacity: 0.75 }
         }
 

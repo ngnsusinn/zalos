@@ -2070,6 +2070,10 @@ void ZaloClient::notifyWindowVisibility(bool visible) {
     if (Platform::SystemTrayController::s_instance) {
         Platform::SystemTrayController::s_instance->setWindowVisible(visible);
     }
+    if (!visible && Platform::BackgroundPortal::inFlatpak()) {
+        Platform::BackgroundPortal::setStatus(
+            L("Đang chạy nền để nhận tin nhắn", "Running in the background for messages"));
+    }
     syncCallTrayState();
 }
 

@@ -1176,6 +1176,10 @@ Rectangle {
             Layout.maximumHeight: convList.count > 0 ? Math.min(hiddenHitList.contentHeight, Theme.dp(64) * 4) : root.unboundedHeight
             clip: true
             boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.VerticalFlick
+            flickDeceleration: 5000
+            maximumFlickVelocity: 2500
+            pixelAligned: true
             model: ZaloClient.hiddenSearch
             delegate: Rectangle {
                 id: hiddenRow
@@ -1239,7 +1243,7 @@ Rectangle {
             model: ZaloClient.conversationModel
             spacing: 0
             reuseItems: true
-            cacheBuffer: 300
+            cacheBuffer: Math.round(Math.max(Theme.dp(720), height))
 
             function ensureSelectedVisible(): void {
                 const row = ZaloClient.conversationModel.rowOfConversation(ZaloClient.currentConversationId);
@@ -1276,19 +1280,47 @@ Rectangle {
             }
 
             property bool pinnedToTop: true
-            onMovementEnded: convList.pinnedToTop = convList.atYBeginning
+            property bool mutatingTop: false
+            onMovementStarted: {
+                beginningTimer.stop();
+                convList.mutatingTop = false;
+            }
+            onContentYChanged: {
+                if (!convList.mutatingTop && !beginningTimer.running)
+                    convList.pinnedToTop = convList.contentY <= convList.originY + 2;
+            }
+            onMovementEnded: {
+                if (!convList.mutatingTop && !beginningTimer.running)
+                    convList.pinnedToTop = convList.contentY <= convList.originY + 2;
+            }
             Timer {
                 id: beginningTimer
                 interval: 0
-                onTriggered: convList.positionViewAtBeginning()
+                onTriggered: {
+                    convList.positionViewAtBeginning();
+                    convList.mutatingTop = false;
+                    convList.pinnedToTop = convList.contentY <= convList.originY + 2;
+                }
             }
             Connections {
                 target: ZaloClient.conversationModel
+                function onRowsAboutToBeMoved(parent: var, start: int, end: int, destination: var, row: int): void {
+                    if (row === 0 && convList.pinnedToTop) convList.mutatingTop = true;
+                }
                 function onRowsMoved(parent: var, start: int, end: int, destination: var, row: int): void {
                     if (row === 0 && convList.pinnedToTop) beginningTimer.restart();
+                    else convList.mutatingTop = false;
+                }
+                function onRowsAboutToBeInserted(parent: var, first: int, last: int): void {
+                    if (first === 0 && convList.pinnedToTop) convList.mutatingTop = true;
                 }
                 function onRowsInserted(parent: var, first: int, last: int): void {
                     if (first === 0 && convList.pinnedToTop) beginningTimer.restart();
+                    else convList.mutatingTop = false;
+                }
+                function onModelReset(): void {
+                    convList.mutatingTop = false;
+                    convList.pinnedToTop = convList.contentY <= convList.originY + 2;
                 }
             }
 
@@ -1335,8 +1367,12 @@ Rectangle {
             Layout.fillHeight: true
             clip: true
             reuseItems: true
-            cacheBuffer: Theme.dp(240)
+            cacheBuffer: Math.round(Math.max(Theme.dp(480), height))
             boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.VerticalFlick
+            flickDeceleration: 5000
+            maximumFlickVelocity: 2500
+            pixelAligned: true
             model: ZaloClient.peopleSearch
             delegate: Rectangle {
                 id: personRow
@@ -1380,8 +1416,12 @@ Rectangle {
             Layout.fillHeight: true
             clip: true
             reuseItems: true
-            cacheBuffer: Theme.dp(240)
+            cacheBuffer: Math.round(Math.max(Theme.dp(480), height))
             boundsBehavior: Flickable.StopAtBounds
+            flickableDirection: Flickable.VerticalFlick
+            flickDeceleration: 5000
+            maximumFlickVelocity: 2500
+            pixelAligned: true
             model: ZaloClient.messageSearch
             delegate: Rectangle {
                 id: hitRow

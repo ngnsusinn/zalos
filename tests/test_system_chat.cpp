@@ -2154,6 +2154,13 @@ private slots:
         sideItem->setHeight(480);
         auto* convList = sideItem->findChild<QQuickItem*>(QStringLiteral("convList"));
         QVERIFY(convList != nullptr);
+        QCOMPARE(convList->property("boundsBehavior").toInt(), 0);
+        QCOMPARE(convList->property("flickDeceleration").toReal(), 5000.0);
+        QCOMPARE(convList->property("pixelAligned").toBool(), true);
+        convList->setProperty("contentY", 120.0);
+        QCOMPARE(convList->property("pinnedToTop").toBool(), false);
+        convList->setProperty("contentY", 0.0);
+        QCOMPARE(convList->property("pinnedToTop").toBool(), true);
         QMetaObject::invokeMethod(convList, "selectRow", Q_ARG(int, 0));
         QCOMPARE(client.currentConversationId(), QStringLiteral("k1"));
         QMetaObject::invokeMethod(convList, "moveCurrent", Q_ARG(int, 1));

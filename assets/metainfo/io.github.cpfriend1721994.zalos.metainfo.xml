@@ -41,6 +41,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.5.4" date="2026-12-13">
+      <description>
+        <p>Keeps Zalos running in the background when closing the window even on desktops without a system tray, adds a Quit Zalos option in the account menu, and makes sidebar conversation list scrolling feel natural on desktop without rubber-band bounce or unexpected jumps to the top.</p>
+      </description>
+    </release>
     <release version="1.5.3" date="2026-12-12">
       <description>
         <p>Monochrome tray icon is now a plain Z mark. Section and linked-device icons are round and use the theme accent colour. Opening a conversation with the mouse moves focus to the list, so the arrow keys scroll it.</p>

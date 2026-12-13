@@ -204,6 +204,17 @@ private slots:
         QTRY_VERIFY_WITH_TIMEOUT(!window->isVisible(), 1000);
         window->show();
         QTRY_VERIFY_WITH_TIMEOUT(window->isVisible(), 1000);
+        zaloClient->setTrayAvailableForTesting(0);
+        QCOMPARE(window->close(), false);
+        QTRY_VERIFY_WITH_TIMEOUT(!window->isVisible(), 1000);
+        QMetaObject::invokeMethod(window, "showAndActivate");
+        QTRY_VERIFY_WITH_TIMEOUT(window->isVisible(), 1000);
+        zaloClient->setCloseToTray(false);
+        QCOMPARE(window->close(), true);
+        QTRY_VERIFY_WITH_TIMEOUT(!window->isVisible(), 1000);
+        window->show();
+        QTRY_VERIFY_WITH_TIMEOUT(window->isVisible(), 1000);
+        zaloClient->setCloseToTray(true);
         window->setProperty("forceQuit", true);
         QCOMPARE(window->close(), true);
         zaloClient->setTrayAvailableForTesting(-1);

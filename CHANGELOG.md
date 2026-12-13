@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.4] - 2026-12-13
+
+### Added
+
+- **Background Mode Without System Tray:** closing the window keeps Zalos running in the background to receive messages, calls, and desktop notifications even on tray-less desktops (such as GNOME without an AppIndicator extension). Reopen from the application launcher or by clicking a notification, or quit via `Ctrl+Q` / the **Quit Zalos** account menu item.
+- **Flatpak Background Status:** reports background running status through `org.freedesktop.portal.Background` (`SetStatus`) when hidden in Flatpak.
+- **GitHub Actions Linux Release Pipeline:** builds `.AppImage`, `.deb`, `.rpm`, and Nix packages for both `x86_64` and `aarch64` on GitHub-hosted `ubuntu-24.04` runners and automatically publishes GitHub Releases with per-distro installation instructions and `SHA256SUMS`.
+
+### Fixed
+
+- **Natural Sidebar Scrolling:** stops overshooting/rubber-band bounce at bounds (`StopAtBounds`), applies desktop flick deceleration (`5000`) with pixel alignment, increases conversation list `cacheBuffer`, keeps `ZScrollBar` visible on hover, and fixes `pinnedToTop` jumping the conversation list back to the top when scrolling via scrollbar, keyboard, or mid-flick.
+
 ## [1.5.3] - 2026-12-12
 
 ### Added

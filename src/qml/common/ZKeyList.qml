@@ -13,6 +13,11 @@ ListView {
     property int pageOverlap: 0
 
     activeFocusOnTab: true
+    boundsBehavior: Flickable.StopAtBounds
+    flickableDirection: Flickable.VerticalFlick
+    flickDeceleration: 5000
+    maximumFlickVelocity: 2500
+    pixelAligned: true
 
     TapHandler {
         gesturePolicy: TapHandler.ReleaseWithinBounds

@@ -524,7 +524,7 @@ int main(int argc, char* argv[]) {
     parser.addOption(screenshotOption);
     QCommandLineOption screenshotDelayOption("screenshot-delay", "Delay in milliseconds before capturing the screenshot (default 2500).", "ms", "2500");
     parser.addOption(screenshotDelayOption);
-    QCommandLineOption hiddenOption("hidden", "Start hidden in the system tray.");
+    QCommandLineOption hiddenOption("hidden", "Start hidden in the background or system tray.");
     parser.addOption(hiddenOption);
     QCommandLineOption autostartOption("autostart", "Launched by the desktop's autostart entry (honours \"start minimized\").");
     parser.addOption(autostartOption);
@@ -567,9 +567,8 @@ int main(int argc, char* argv[]) {
     trayController->seedAvailabilitySync();
     QObject::connect(trayController, &Zalos::Core::Platform::SystemTrayController::availabilityChanged, zaloClient,
                      &Zalos::Core::Network::ZaloClient::trayAvailableChanged);
-    zaloClient->setLaunchHidden(zaloClient->trayAvailable()
-                                && (parser.isSet(hiddenOption)
-                                    || (parser.isSet(autostartOption) && zaloClient->startHiddenInTray())));
+    zaloClient->setLaunchHidden(parser.isSet(hiddenOption)
+                                || (parser.isSet(autostartOption) && zaloClient->startHiddenInTray()));
     zaloClient->storage()->setAvatarMemoryCleaner([]() { Zalos::Core::Platform::AvatarImageProvider::clearMemCache(); });
 
     QObject::connect(trayController, &Zalos::Core::Platform::SystemTrayController::antiPeekingToggled,

@@ -937,7 +937,11 @@ public:
     Q_INVOKABLE void cancelScheduledMessage(const QString& id);
 
     void triggerSimulatedIncomingCall(const QString& callerName = "Người gọi Zalo");
-    void setTrayAvailableForTesting(int mode) { m_trayAvailableOverride = mode; emit settingsChanged(); }
+    void setTrayAvailableForTesting(int mode) {
+        m_trayAvailableOverride = mode;
+        emit settingsChanged();
+        emit trayAvailableChanged();
+    }
     void triggerNotificationActionForTesting(const QString& key, const QString& action, const QString& token = {}) {
         onNotificationAction(key, action, token);
     }

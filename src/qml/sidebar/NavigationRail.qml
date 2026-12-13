@@ -9,6 +9,7 @@ Rectangle {
 
     signal shortcutsRequested()
     signal logoutRequested()
+    signal quitRequested()
     color: ThemeManager.railBackgroundColor
 
     readonly property string currentTab: ZaloClient.currentNavigationTab
@@ -536,6 +537,13 @@ Rectangle {
                     label: I18n.t("Đăng xuất", "Log out")
                     danger: true
                     onTriggered: { accountMenu.close(); root.logoutRequested(); }
+                }
+                ZMenuRow {
+                    objectName: "accountMenuQuit"
+                    icon: "close"
+                    label: I18n.t("Thoát Zalos", "Quit Zalos")
+                    shortcut: ZaloClient.shortcuts.primaryText("app.quit")
+                    onTriggered: { accountMenu.close(); root.quitRequested(); }
                 }
         }
     }

@@ -5,7 +5,7 @@
 %global _find_debuginfo_dwz_opts %{nil}
 
 Name:           zalos
-Version:        1.5.3
+Version:        1.5.4
 Release:        1%{?dist}
 Summary:        Native Qt6 (C++/QML) messaging client for Zalo on Linux
 License:        MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND OFL-1.1 AND LGPL-2.1-or-later AND LGPL-3.0-only AND Unicode-3.0
@@ -94,6 +94,11 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %license %{_datadir}/%{name}/fonts/NotoSans-OFL.txt
 
 %changelog
+* Sun Dec 13 2026 Zalos Team <dev@zalos.local> - 1.5.4-1
+- Allow running in the background when closing the window on tray-less desktops and add Quit Zalos in the account menu.
+- Improve sidebar conversation list scrolling physics, hoverable scrollbars, cache buffer, and top-pin tracking.
+- Migrate GitHub Actions Linux packaging and release pipeline to hosted ubuntu-24.04 runners with per-distro install notes.
+
 * Sat Dec 12 2026 Zalos Team <dev@zalos.local> - 1.5.3-1
 - Monochrome tray icon is now a plain Z mark, without the round background.
 - Section and linked-device icons are round and use the theme accent colour.

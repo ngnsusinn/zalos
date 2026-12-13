@@ -51,19 +51,29 @@ ColumnLayout {
     }
 
     SettingsToggleRow {
-        visible: ZaloClient.trayAvailable
-        title: I18n.t("Khởi động thu nhỏ vào khay hệ thống", "Start minimized to the system tray")
-        subtitle: I18n.t("Khi khởi động cùng hệ thống, Zalos chạy nền ở khay hệ thống, không hiện cửa sổ",
-                         "When started with the system, Zalos runs in the tray without showing its window")
+        objectName: "startHiddenToggle"
+        title: ZaloClient.trayAvailable
+               ? I18n.t("Khởi động thu nhỏ vào khay hệ thống", "Start minimized to the system tray")
+               : I18n.t("Khởi động chạy nền", "Start in the background")
+        subtitle: ZaloClient.trayAvailable
+                  ? I18n.t("Khi khởi động cùng hệ thống, Zalos chạy nền ở khay hệ thống, không hiện cửa sổ",
+                           "When started with the system, Zalos runs in the tray without showing its window")
+                  : I18n.t("Khi khởi động cùng hệ thống, Zalos chạy nền mà không hiện cửa sổ",
+                           "When started with the system, Zalos runs in the background without showing its window")
         checked: ZaloClient.startHiddenInTray
         onToggled: (value) => ZaloClient.startHiddenInTray = value
     }
 
     SettingsToggleRow {
-        visible: ZaloClient.trayAvailable
-        title: I18n.t("Đóng cửa sổ thì thu nhỏ vào khay", "Closing the window keeps it in the tray")
-        subtitle: I18n.t("Nút đóng chỉ ẩn cửa sổ, Zalos vẫn nhận tin nhắn; thoát hẳn bằng " + generalTab.quitShortcut + " hoặc menu khay hệ thống",
-                         "The close button only hides the window and Zalos keeps receiving messages; quit with " + generalTab.quitShortcut + " or the tray menu")
+        objectName: "closeToTrayToggle"
+        title: ZaloClient.trayAvailable
+               ? I18n.t("Đóng cửa sổ thì thu nhỏ vào khay", "Closing the window keeps it in the tray")
+               : I18n.t("Đóng cửa sổ thì chạy nền", "Closing the window keeps Zalos running in the background")
+        subtitle: ZaloClient.trayAvailable
+                  ? I18n.t("Nút đóng chỉ ẩn cửa sổ, Zalos vẫn nhận tin nhắn; thoát hẳn bằng " + generalTab.quitShortcut + " hoặc menu khay hệ thống",
+                           "The close button only hides the window and Zalos keeps receiving messages; quit with " + generalTab.quitShortcut + " or the tray menu")
+                  : I18n.t("Nút đóng chỉ ẩn cửa sổ để vẫn nhận tin nhắn và thông báo; mở lại từ trình khởi chạy ứng dụng hoặc thoát hẳn bằng " + generalTab.quitShortcut,
+                           "The close button only hides the window so messages and notifications keep arriving; reopen from the app launcher or quit with " + generalTab.quitShortcut)
         checked: ZaloClient.closeToTray
         onToggled: (value) => ZaloClient.closeToTray = value
     }
@@ -187,8 +197,8 @@ ColumnLayout {
         visible: !ZaloClient.trayAvailable
         Layout.fillWidth: true
         wrapMode: Text.Wrap
-        text: I18n.t("Môi trường desktop này không có khay hệ thống nên không thể thu nhỏ Zalos vào khay.",
-                     "This desktop has no system tray, so Zalos can't be minimized to it.")
+        text: I18n.t("Môi trường desktop này không có khay hệ thống. Khi chạy nền, bạn vẫn nhận được thông báo và có thể mở lại Zalos từ trình khởi chạy ứng dụng hoặc nhấn vào thông báo.",
+                     "This desktop has no system tray. While running in the background, you still receive notifications and can reopen Zalos from the app launcher or by clicking a notification.")
         font.family: Theme.fontFamily
         font.pixelSize: Theme.fontSmall
         color: ThemeManager.secondaryTextColor

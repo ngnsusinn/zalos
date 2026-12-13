@@ -260,10 +260,15 @@ T.ApplicationWindow {
         if (mainWindow.inActiveCall) {
             close.accepted = false;
             mainWindow.minimizeOrHideForCall();
-        } else if (ZaloClient.closeToTray && ZaloClient.trayAvailable) {
+        } else if (ZaloClient.closeToTray) {
             close.accepted = false;
             mainWindow.hideToTray();
         }
+    }
+
+    function quitApp(): void {
+        mainWindow.forceQuit = true;
+        Qt.quit();
     }
 
     function showAndActivate(): void {
@@ -401,6 +406,7 @@ T.ApplicationWindow {
                 clearMediaOnLogoutCheck.checked = false;
                 logoutConfirmDialog.open();
             }
+            onQuitRequested: mainWindow.quitApp()
             visible: !mainWindow.isChatFocused
             Layout.preferredWidth: mainWindow.isCompactMode ? Theme.dp(52) : Theme.railWidth
             z: 10
@@ -534,7 +540,7 @@ T.ApplicationWindow {
     Shortcut {
         sequences: ZaloClient.shortcuts.keySequences("app.hide")
         onActivated: {
-            if (ZaloClient.trayAvailable) mainWindow.hideToTray();
+            if (ZaloClient.trayAvailable || ZaloClient.closeToTray) mainWindow.hideToTray();
             else mainWindow.showMinimized();
         }
     }
@@ -555,10 +561,7 @@ T.ApplicationWindow {
     }
     Shortcut {
         sequences: ZaloClient.shortcuts.keySequences("app.quit")
-        onActivated: {
-            mainWindow.forceQuit = true;
-            Qt.quit();
-        }
+        onActivated: mainWindow.quitApp()
     }
     Shortcut {
         sequences: ZaloClient.shortcuts.keySequences("app.zoomIn")

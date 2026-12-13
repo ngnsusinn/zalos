@@ -13,6 +13,7 @@ public:
     explicit BackgroundPortal(QObject* parent = nullptr);
 
     static bool inFlatpak();
+    static void setStatus(const QString& message);
     void requestAutostart(bool enable, const QString& reason);
 
 signals:

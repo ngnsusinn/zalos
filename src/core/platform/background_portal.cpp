@@ -23,6 +23,17 @@ bool BackgroundPortal::inFlatpak() {
     return QFile::exists(QStringLiteral("/.flatpak-info"));
 }
 
+void BackgroundPortal::setStatus(const QString& message) {
+    if (!inFlatpak() || message.isEmpty()) return;
+    QDBusConnection bus = QDBusConnection::sessionBus();
+    if (!bus.isConnected()) return;
+    QDBusMessage msg = QDBusMessage::createMethodCall(kService, QStringLiteral("/org/freedesktop/portal/desktop"),
+                                                      QStringLiteral("org.freedesktop.portal.Background"),
+                                                      QStringLiteral("SetStatus"));
+    msg << QVariantMap{{QStringLiteral("message"), message.left(96)}};
+    bus.asyncCall(msg);
+}
+
 void BackgroundPortal::clearRequest() {
     if (m_requestPath.isEmpty()) return;
     QDBusConnection::sessionBus().disconnect(kService, m_requestPath, kRequestInterface, QStringLiteral("Response"),
