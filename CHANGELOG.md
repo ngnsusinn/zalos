@@ -7,6 +7,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.6] - 2026-12-13
+
+### Fixed
+
+- **Remote Mention Crash & Model Integrity:** prevents signed-integer overflow in `MessageModel::linkify()`/`styledHtml()`, fixes active row index desync and sort bounds in `MessageModel::mergeMessages()`, completes missing `dataChanged` notifications for unread markers and recalled messages, preserves sort order in `ConversationModel::updateProfile()`, and resets stale fields in `clearAll()`.
+- **Backup, Offline Storage & Crypto Hardening:** fixes premature `zlib::inflate` exit on `.zbak` imports, footer OOB read, duplicate-entry and extraction-budget verification bypasses, `PcBackup` canonical path containment when `mediaRoot` is missing, `ZaloOfflineStore::clearCache()` backfill thread race and FTS5 system-message filtering, `MediaArchive` rescue-vs-clear race and empty-kind validation, and `DbCross` ZDB4 LZMA output bounds and TLV trailing-byte checks.
+- **Realtime, Call Engine & Security:** posts WebSocket thread-pool results via `QCoreApplication::instance()` to prevent TOCTOU use-after-free, enforces lockout penalties on `AppLock::setPasscode()`/`removePasscode()`, validates key lengths and caps IPC frame buffers in `zcall-cpp`, sanitizes `XDG_ACTIVATION_TOKEN` newlines in `SingleInstance`, and avoids shell interpolation in `FileUtils::openUrlDetached()`.
+- **Media, UI & Packaging:** prevents stale `VoicePlayback` auto-advance after `reset()`, fixes `VoiceRecorder` passive probe on Flatpak/Snap and PipeWire/Bluetooth microphones, writes cached video thumbnails atomically via `QSaveFile`, preserves multi-item numbered lists in `RichComposer::applyStyles()`, resets recycled `AnnotationStroke` / `ChatMessageRow` delegate state (`waved`, `actionHovered`, `reactionSeenTimer`), fixes `ShortcutLayout::rebuild()` child QObject leaks, and uses the captured `CMakeLists.txt` version in `packaging/nix/build-nix.sh`.
+
 ## [1.5.5] - 2026-12-13
 
 ### Changed

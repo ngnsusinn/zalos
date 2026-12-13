@@ -39,6 +39,7 @@ bool VoicePlayback::voicePaused() const {
 }
 
 void VoicePlayback::reset() {
+    ++m_sessionGen;
     m_startedId.clear();
     if (m_player) m_player->stop();
     m_playingVoiceId.clear();
@@ -73,6 +74,7 @@ void VoicePlayback::initMediaControls() {
     });
     connect(m_mediaControls, &Platform::MediaControls::stopRequested, this, [this]() {
         if (m_player && !m_playingVoiceId.isEmpty()) {
+            ++m_sessionGen;
             m_startedId.clear();
             m_player->stop();
         }
@@ -131,8 +133,9 @@ void VoicePlayback::ensurePlayer() {
         if (next.isEmpty()) return;
         const QString id = next.value(QStringLiteral("id")).toString();
         const QString url = next.value(QStringLiteral("url")).toString();
-        QTimer::singleShot(250, this, [this, id, url]() {
-            if (m_playingVoiceId.isEmpty()) toggleVoice(id, url);
+        const quint64 gen = m_sessionGen;
+        QTimer::singleShot(250, this, [this, id, url, gen]() {
+            if (m_sessionGen == gen && m_playingVoiceId.isEmpty()) toggleVoice(id, url);
         });
     });
     connect(m_player, &QMediaPlayer::errorOccurred, this, [this](QMediaPlayer::Error, const QString& err) {
@@ -157,6 +160,7 @@ void VoicePlayback::toggleVoice(const QString& msgId, const QString& url) {
             resumeVoice();
             return;
         }
+        ++m_sessionGen;
         m_startedId.clear();
         m_player->stop();
         return;
@@ -166,6 +170,7 @@ void VoicePlayback::toggleVoice(const QString& msgId, const QString& url) {
                               "This computer is missing the playback component, so voice messages can't play. Update or reinstall Zalos."));
         return;
     }
+    ++m_sessionGen;
     ensurePlayer();
     m_player->stop();
     m_playingVoiceId = msgId;

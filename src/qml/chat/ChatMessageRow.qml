@@ -134,9 +134,15 @@ Item {
     ListView.onPooled: {
         msgRow.reusing = true;
         msgRow.quickReactBarOpen = false;
+        reactionSeenTimer.stop();
+        reactionSeenTimer.pendingMsgId = "";
+        waveButton.waved = false;
+        fileCard.actionHovered = false;
     }
     ListView.onReused: {
         msgRow.reusing = false;
+        waveButton.waved = false;
+        fileCard.actionHovered = false;
         msgText.deselect();
         flashRect.opacity = 0;
         if (flashRect.flashing) flashBlink.restart();

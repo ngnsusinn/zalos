@@ -6,6 +6,7 @@
 #include "log_redaction.h"
 #include "zalo_crypto.h"
 
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QJsonArray>
 #include <QJsonDocument>
@@ -421,9 +422,9 @@ void ZaloSession::onWsBinary(const QByteArray& frame) {
             json = ZaloCrypto::decodeEventData(parsed.value("data").toString(), parsed.value("encrypt").toInt(-1), key, &ok);
         }
         const QJsonObject jsonData = ok ? QJsonDocument::fromJson(json).object().value("data").toObject() : QJsonObject();
-        ZaloSession* target = self.data();
-        if (!target) return;
-        QMetaObject::invokeMethod(target, [self, entry, parsed, json, jsonData, ok, gen]() {
+        QCoreApplication* app = QCoreApplication::instance();
+        if (!app) return;
+        QMetaObject::invokeMethod(app, [self, entry, parsed, json, jsonData, ok, gen]() {
             if (!self || gen != self->m_wsInboxGen) return;
             entry->parsed = parsed;
             entry->json = json;

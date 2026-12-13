@@ -201,8 +201,19 @@ AnnotationStroke::AnnotationStroke(QObject* parent) : QObject(parent) {}
 void AnnotationStroke::start(const QString& type, const QString& color, qreal posX, qreal posY) {
     m_type = type;
     m_color = color;
+    m_text.clear();
+    m_points.clear();
+    m_startX = 0.0;
+    m_startY = 0.0;
+    m_x = 0.0;
+    m_y = 0.0;
+    m_w = 0.0;
+    m_h = 0.0;
+    m_x1 = 0.0;
+    m_y1 = 0.0;
+    m_x2 = 0.0;
+    m_y2 = 0.0;
     if (type == QStringLiteral("pen")) {
-        m_points.clear();
         m_points.append(QPointF(posX, posY));
     } else if (type == QStringLiteral("rect")) {
         m_startX = posX;
@@ -215,14 +226,25 @@ void AnnotationStroke::start(const QString& type, const QString& color, qreal po
         m_x2 = posX;
         m_y2 = posY;
     }
+    emit changed();
 }
 
 void AnnotationStroke::startText(const QString& color, const QString& text, qreal posX, qreal posY) {
     m_type = QStringLiteral("text");
     m_color = color;
     m_text = text;
+    m_points.clear();
+    m_startX = 0.0;
+    m_startY = 0.0;
     m_x = posX;
     m_y = posY;
+    m_w = 0.0;
+    m_h = 0.0;
+    m_x1 = 0.0;
+    m_y1 = 0.0;
+    m_x2 = 0.0;
+    m_y2 = 0.0;
+    emit changed();
 }
 
 void AnnotationStroke::addPoint(qreal posX, qreal posY) {

@@ -71,6 +71,7 @@ private:
     Platform::MediaControls* m_mediaControls{nullptr};
     QString m_playingVoiceId;
     QString m_startedId;
+    quint64 m_sessionGen{0};
     qreal m_playbackRate{1.0};
     Network::BoundedSet<QString> m_errors;
 };

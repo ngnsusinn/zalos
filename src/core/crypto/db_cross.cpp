@@ -7,6 +7,7 @@
 #include <algorithm>
 #include <cctype>
 #include <cstring>
+#include <limits>
 #include <memory>
 #include <stdexcept>
 #include <iostream>
@@ -51,7 +52,7 @@ struct TlvBoxLite {
             off += len;
             values[key].push_back(std::move(v));
         }
-        if (off != n && (n - off) > 8) { err = "Trailing bytes"; return false; }
+        if (off != n) { err = "Trailing bytes"; return false; }
         return true;
     }
 
@@ -307,6 +308,7 @@ static bool aes256cbc_decrypt_nopad(
     }
     EVP_CIPHER_CTX_set_padding(ctx, 0);
 
+    if (ct.size() > static_cast<size_t>(std::numeric_limits<int>::max())) return false;
     std::vector<uint8_t> pt(ct.size() + AES_BLOCK_SIZE);
     int len1 = 0, len2 = 0;
     if (1 != EVP_DecryptUpdate(ctx, pt.data(), &len1, ct.data(), (int)ct.size())) {
@@ -343,6 +345,9 @@ std::vector<uint8_t> DbCross::decryptAes256Cbc(
         throw std::invalid_argument("Invalid key (must be 32 bytes) or IV size (must be 16 bytes)");
     }
     if (ciphertext.empty()) return {};
+    if (ciphertext.size() > static_cast<size_t>(std::numeric_limits<int>::max())) {
+        throw std::invalid_argument("Ciphertext exceeds maximum block size");
+    }
 
     EVP_CIPHER_CTX* ctx = threadLocalCipherCtx();
     if (!ctx) throw std::runtime_error("Failed to allocate EVP_CIPHER_CTX");
@@ -522,7 +527,13 @@ bool DbCross::decompressAndDecryptZdb4(
         }
         if (!readPlainBytes(u32buf, 4)) return fail("truncated file table");
         const uint32_t fsize = read_u32_be(u32buf);
-        if (name.empty() || name.find("..") != std::string::npos || name.front() == '/') return fail("unsafe file name");
+        if (name.empty() || name.front() == '/' || name.find('\0') != std::string::npos
+            || name.find('\\') != std::string::npos || name.find("..") != std::string::npos) {
+            return fail("unsafe file name");
+        }
+        for (const auto& part : fs::path(name)) {
+            if (part == "." || part == "..") return fail("unsafe file name");
+        }
         declaredTotal += fsize;
         if (declaredTotal > (uint64_t(32) << 30)) return fail("backup is too large");
         files.push_back({std::move(name), fsize});
@@ -555,6 +566,7 @@ bool DbCross::decompressAndDecryptZdb4(
     if (!skipEmpty()) { lzma_end(&strm); return fail("cannot write extracted file"); }
 
     lzma_ret ret = LZMA_OK;
+    uint64_t totalProduced = 0;
     do {
         if (strm.avail_in == 0 && ptPos >= ptChunk.size() && ctRemaining > 0) {
             if (!nextPlainChunk()) {
@@ -573,6 +585,12 @@ bool DbCross::decompressAndDecryptZdb4(
         strm.avail_out = buf.size();
         ret = lzma_code(&strm, action);
         const size_t produced = buf.size() - strm.avail_out;
+        totalProduced += produced;
+        if (totalProduced > declaredTotal) {
+            if (out.is_open()) out.close();
+            lzma_end(&strm);
+            return fail("decompressed backup exceeds declared size");
+        }
         size_t pos = 0;
         while (pos < produced && idx < files.size()) {
             const size_t take = std::min<size_t>(files[idx].size - written, produced - pos);

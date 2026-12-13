@@ -213,6 +213,7 @@ bool MediaArchive::bindAccount(const QString& uid) {
 }
 
 void MediaArchive::unbindAccount() {
+    ++m_generation;
     if (m_pumpTimer) m_pumpTimer->stop();
     const QList<QNetworkReply*> replies = m_activeReplies.values();
     m_activeReplies.clear();
@@ -289,6 +290,9 @@ bool MediaArchive::openIndexDatabase() {
 }
 
 void MediaArchive::closeIndexDatabase() {
+    if (m_batchOpen && m_db.isValid() && m_db.isOpen()) {
+        if (!m_db.commit()) m_db.rollback();
+    }
     m_batchDepth = 0;
     m_batchOpen = false;
     if (!m_db.isValid()) return;
@@ -414,6 +418,7 @@ void MediaArchive::startRescue(const QString& urlHash, const QString& src, const
     }
     m_rescuing.insert(urlHash);
     const QString accountDir = m_accountDir;
+    const quint64 gen = m_generation;
     QPointer<MediaArchive> self(this);
     QThreadPool::globalInstance()->start([=]() {
         QDir().mkpath(QFileInfo(dst).absolutePath());
@@ -426,7 +431,7 @@ void MediaArchive::startRescue(const QString& urlHash, const QString& src, const
         QMetaObject::invokeMethod(app, [=]() {
             if (!self) return;
             self->m_rescuing.remove(urlHash);
-            if (self->m_accountDir != accountDir) {
+            if (self->m_accountDir != accountDir || self->m_generation != gen) {
                 QFile::remove(dst);
                 return;
             }
@@ -935,6 +940,7 @@ void MediaArchive::removeForConversation(const QString& convId) {
 
 void MediaArchive::clearArchive() {
     if (!isBound()) return;
+    ++m_generation;
     const QList<QNetworkReply*> replies = m_activeReplies.values();
     for (QNetworkReply* reply : replies) {
         if (reply) reply->abort();
@@ -995,11 +1001,18 @@ void MediaArchive::refreshStatsAsync() {
 
 bool MediaArchive::snapshotIndexTo(const QString& destPath) {
     if (!m_db.isOpen() || destPath.isEmpty()) return false;
+    const bool hadBatch = m_batchOpen;
+    if (hadBatch) {
+        if (!m_db.commit()) m_db.rollback();
+        m_batchOpen = false;
+    }
     QFile::remove(destPath);
     QSqlQuery q(m_db);
     q.prepare(QStringLiteral("VACUUM INTO :path;"));
     q.bindValue(QStringLiteral(":path"), destPath);
-    return q.exec();
+    const bool ok = q.exec();
+    if (hadBatch && m_batchDepth > 0) m_batchOpen = m_db.transaction();
+    return ok;
 }
 
 QVector<MediaArchive::MediaEntry> MediaArchive::listEntries(const QSet<QString>& kinds) const {
@@ -1058,7 +1071,7 @@ int MediaArchive::mergeImportedMedia(const QString& extractedDir, const QString&
                     const QString fileName = q.value(7).toString();
                     const qint64 msgTs = q.value(8).toLongLong();
                     if (rel.contains(QStringLiteral("..")) || QFileInfo(rel).isAbsolute()) continue;
-                    if (!kind.isEmpty() && !isKnownKind(kind)) continue;
+                    if (!isKnownKind(kind)) continue;
                     if (url.isEmpty() || uHash != urlHashOf(url)) continue;
                     const QString srcFile = QDir(extractedDir).filePath(QStringLiteral("media/") + rel);
                     if (!QFileInfo::exists(srcFile)) continue;
@@ -1083,6 +1096,8 @@ int MediaArchive::mergeImportedMedia(const QString& extractedDir, const QString&
                     if (sz > 0 && insertMediaItem(uHash, url, msgId, cliId, convId, kind, dstRel, fileName, sz, msgTs)) {
                         removeQueueEntry(uHash);
                         ++merged;
+                    } else {
+                        QFile::remove(dstFull);
                     }
                 }
             }

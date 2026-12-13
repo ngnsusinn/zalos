@@ -79,7 +79,7 @@ def sub_file(rel, pattern, repl):
 sub_file("CMakeLists.txt", r"^(project\(zalos VERSION )\S+", rf"\g<1>{new_v}")
 sub_file("default.nix", r'(version = ")[^"]+(")', rf'\g<1>{new_v}\2')
 sub_file("packaging/deb/build-deb.sh", r'^(ZALOS_VERSION=")[^"]+(")', rf'\g<1>{new_v}\2')
-sub_file("packaging/nix/build-nix.sh", r'(VERSION=")[^"]+(")', rf'\g<1>{new_v}\2')
+sub_file("packaging/nix/build-nix.sh", r'(VERSION=")[0-9]+\.[0-9]+\.[0-9]+(")', rf'\g<1>{new_v}\2')
 sub_file("packaging/rpm/zalos.spec", r'^(Version:\s+)\S+', rf'\g<1>{new_v}')
 sub_file("packaging/pages/package.json", r'("version": ")[^"]+(")', rf'\g<1>{new_v}\2')
 sub_file("src/core/offline/data_transfer.h", r'(m_appVersion\{QStringLiteral\(")[^"]+("\)\};)', rf'\g<1>{new_v}\2')

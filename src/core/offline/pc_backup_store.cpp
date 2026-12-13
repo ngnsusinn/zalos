@@ -427,6 +427,8 @@ bool stageExport(const QString& snapshot, const QString& mediaIndex, const QStri
         };
         qint64 stagedMediaBytes = 0;
         qint64 readMedia = 0;
+        const QString canonicalRoot = QFileInfo(mediaRoot).canonicalFilePath();
+        const QString rootPrefix = canonicalRoot.isEmpty() ? QString() : canonicalRoot + QLatin1Char('/');
         while (mq.next()) {
             if (cancel.load()) return fail(error, QStringLiteral("Cancelled."));
             if (++readMedia % 256 == 0)
@@ -434,8 +436,9 @@ bool stageExport(const QString& snapshot, const QString& mediaIndex, const QStri
             const auto references = resources.values(MediaArchive::lookupKey(mq.value(0).toString()));
             if (references.isEmpty()) continue;
             const QString src = QDir(mediaRoot).filePath(mq.value(2).toString());
-            const QString root = QFileInfo(mediaRoot).canonicalFilePath() + '/';
-            const bool present = QFileInfo(src).canonicalFilePath().startsWith(root) && QFileInfo(src).isFile();
+            const QString canonicalSrc = QFileInfo(src).canonicalFilePath();
+            const bool present = !rootPrefix.isEmpty() && !canonicalSrc.isEmpty()
+                                 && canonicalSrc.startsWith(rootPrefix) && QFileInfo(src).isFile();
             const bool available = present && segment(mq.value(1).toString());
             const QString kind = mq.value(4).toString();
             for (const auto& ref : references) {

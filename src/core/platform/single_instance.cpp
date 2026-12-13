@@ -74,7 +74,8 @@ bool SingleInstance::notifyPrimary(const QStringList& openUrls) {
     QLocalSocket socket;
     socket.connectToServer(m_socketPath);
     if (!socket.waitForConnected(kConnectTimeoutMs)) return false;
-    const QByteArray token = qgetenv("XDG_ACTIVATION_TOKEN");
+    QByteArray token = qgetenv("XDG_ACTIVATION_TOKEN");
+    token.replace('\r', "").replace('\n', "");
     QByteArray payload = "activate " + token + '\n';
     for (const QString& url : openUrls.mid(0, kMaxOpenUrls)) {
         const QByteArray encoded = QUrl::toPercentEncoding(url);

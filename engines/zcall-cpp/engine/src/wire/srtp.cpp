@@ -132,6 +132,7 @@ QByteArray hmac10(const QByteArray& key, const char* data, int len) {
 }
 
 QByteArray aesCmExpand(const QByteArray& key, const QByteArray& iv16, int n) {
+    if (n <= 0 || key.size() != 16 || iv16.size() != 16) return {};
     QByteArray iv = iv16;
     iv[14] = 0;
     iv[15] = 0;

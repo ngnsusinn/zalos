@@ -77,14 +77,21 @@ QString FileUtils::urlLauncher() {
 
 bool FileUtils::openUrlDetached(const QString& url, const QString& failureFile) {
     if (url.isEmpty()) return false;
-    const QString launcher = urlLauncher();
     const QString sh = QStandardPaths::findExecutable(QStringLiteral("sh"));
-    if (launcher.isEmpty() || sh.isEmpty()) return false;
-    QString script = launcher;
-    if (!failureFile.isEmpty()) script += QStringLiteral(" || echo $? > \"$2\"");
+    if (sh.isEmpty()) return false;
+    QString bin = QStandardPaths::findExecutable(QStringLiteral("xdg-open"));
+    QString script;
+    if (!bin.isEmpty()) {
+        script = QStringLiteral("\"$1\" \"$2\"");
+    } else {
+        bin = QStandardPaths::findExecutable(QStringLiteral("gio"));
+        if (bin.isEmpty()) return false;
+        script = QStringLiteral("\"$1\" open -- \"$2\"");
+    }
+    if (!failureFile.isEmpty()) script += QStringLiteral(" || echo $? > \"$3\"");
     QProcess proc;
     proc.setProgram(sh);
-    proc.setArguments({QStringLiteral("-c"), script, QStringLiteral("zalos-open"), url, failureFile});
+    proc.setArguments({QStringLiteral("-c"), script, QStringLiteral("zalos-open"), bin, url, failureFile});
     proc.setProcessEnvironment(launchEnvironment(QProcessEnvironment::systemEnvironment()));
     proc.setStandardInputFile(QProcess::nullDevice());
     proc.setStandardOutputFile(QProcess::nullDevice());

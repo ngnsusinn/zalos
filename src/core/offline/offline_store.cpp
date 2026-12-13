@@ -258,33 +258,35 @@ void ZaloOfflineStore::migrateStorage() {
         m.exec();
     };
     if (meta("dedup_cli_version") != QLatin1String("1")) {
-        m_db.transaction();
-        QSqlQuery d(m_db);
-        d.exec("DELETE FROM messages WHERE rowid IN ("
-               "SELECT m1.rowid FROM messages m1 "
-               "JOIN messages m2 ON m1.conv_id = m2.conv_id "
-               "AND m1.cli_msg_id = m2.cli_msg_id "
-               "AND m1.cli_msg_id IS NOT NULL AND m1.cli_msg_id <> '' AND m1.cli_msg_id <> '0' "
-               "AND (m1.rowid < m2.rowid OR (m1.id LIKE 'local-%' AND m2.id NOT LIKE 'local-%')));");
-        setMeta("dedup_cli_version", "1");
-        m_db.commit();
+        if (m_db.transaction()) {
+            QSqlQuery d(m_db);
+            d.exec("DELETE FROM messages WHERE rowid IN ("
+                   "SELECT m1.rowid FROM messages m1 "
+                   "JOIN messages m2 ON m1.conv_id = m2.conv_id "
+                   "AND m1.cli_msg_id = m2.cli_msg_id "
+                   "AND m1.cli_msg_id IS NOT NULL AND m1.cli_msg_id <> '' AND m1.cli_msg_id <> '0' "
+                   "AND (m1.rowid < m2.rowid OR (m1.id LIKE 'local-%' AND m2.id NOT LIKE 'local-%')));");
+            setMeta("dedup_cli_version", "1");
+            if (!m_db.commit()) m_db.rollback();
+        }
     }
     if (meta("raw_codec") != QLatin1String("z1")) {
-        m_db.transaction();
-        QSqlQuery r(m_db);
-        r.setForwardOnly(true);
-        r.exec("SELECT rowid, raw FROM messages WHERE typeof(raw) = 'text' AND length(raw) > 0;");
-        QSqlQuery w(m_db);
-        w.prepare("UPDATE messages SET raw = :raw WHERE rowid = :rowid;");
-        while (r.next()) {
-            const QJsonObject raw = decodeRaw(r.value(1));
-            if (raw.isEmpty()) continue;
-            w.bindValue(":raw", encodeRaw(raw));
-            w.bindValue(":rowid", r.value(0));
-            w.exec();
+        if (m_db.transaction()) {
+            QSqlQuery r(m_db);
+            r.setForwardOnly(true);
+            r.exec("SELECT rowid, raw FROM messages WHERE typeof(raw) = 'text' AND length(raw) > 0;");
+            QSqlQuery w(m_db);
+            w.prepare("UPDATE messages SET raw = :raw WHERE rowid = :rowid;");
+            while (r.next()) {
+                const QJsonObject raw = decodeRaw(r.value(1));
+                if (raw.isEmpty()) continue;
+                w.bindValue(":raw", encodeRaw(raw));
+                w.bindValue(":rowid", r.value(0));
+                w.exec();
+            }
+            setMeta("raw_codec", "z1");
+            if (!m_db.commit()) m_db.rollback();
         }
-        setMeta("raw_codec", "z1");
-        m_db.commit();
         QSqlQuery v(m_db);
         v.exec("PRAGMA auto_vacuum = INCREMENTAL;");
         v.exec("VACUUM;");
@@ -858,22 +860,29 @@ bool ZaloOfflineStore::saveSyncCheckpoints(const QHash<QString, qint64>& checkpo
 }
 
 void ZaloOfflineStore::clearCache() {
+    retireBackfill();
     if (!m_db.isOpen()) return;
     resetCachedQueries();
     if (m_batchDepth > 0) {
-        m_db.commit();
+        if (!m_db.commit()) m_db.rollback();
         m_batchDepth = 0;
     }
     m_ownerUid.clear();
     m_ownerUidLoaded = true;
+    const bool inTx = beginWriteTransaction();
     QSqlQuery q(m_db);
+    bool ok = true;
     for (const char* table : {"messages", "reactions", "reaction_events", "unread_reactions", "conversations", "profiles",
                               "read_points", "sync_checkpoints", "message_tombstones"}) {
-        q.exec(QStringLiteral("DELETE FROM %1;").arg(QLatin1String(table)));
+        ok = q.exec(QStringLiteral("DELETE FROM %1;").arg(QLatin1String(table))) && ok;
     }
-    q.exec("DELETE FROM meta WHERE key NOT IN "
-           "('fts_version', 'ttl_version', 'media_label_cleanup', 'dedup_cli_version', 'raw_codec', "
-           "'recall_scrub_version');");
+    if (m_ftsAvailable) ok = q.exec(QStringLiteral("DELETE FROM messages_fts;")) && ok;
+    ok = q.exec("DELETE FROM meta WHERE key NOT IN "
+                "('fts_version', 'ttl_version', 'media_label_cleanup', 'dedup_cli_version', 'raw_codec', "
+                "'recall_scrub_version');") && ok;
+    if (inTx) {
+        if (!ok || !m_db.commit()) m_db.rollback();
+    }
 }
 
 QHash<QString, QString> ZaloOfflineStore::loadReadPoints() {
@@ -1351,7 +1360,7 @@ bool ZaloOfflineStore::reparseStoredChunk(const StoredReparseFn& fn, qint64& aft
         indexMessage(u.id, u.item);
         touched.insert(u.convId);
     }
-    m_db.commit();
+    if (!m_db.commit()) m_db.rollback();
     return more;
 }
 
@@ -1881,6 +1890,7 @@ ZaloOfflineStore::MergeResult ZaloOfflineStore::mergePcSnapshot(const QString& s
                 item.id = rows.value(0).toString();
                 item.senderName = rows.value(2).toString();
                 item.text = rows.value(3).toString();
+                item.messageType = rows.value(8).toString();
                 item.senderId = rows.value(11).toString();
                 indexMessage(item.id, item, insert.lastInsertId().toLongLong());
             }
@@ -2073,7 +2083,7 @@ ZaloOfflineStore::MergeResult ZaloOfflineStore::mergeFromSnapshot(const QString&
     if (m_ftsAvailable && res.messagesAdded > 0) {
         QSqlQuery newRows(m_db);
         newRows.prepare(QStringLiteral(
-            "SELECT rowid, id, sender_name, text, sender_id, is_recalled FROM messages WHERE rowid > :r;"));
+            "SELECT rowid, id, sender_name, text, sender_id, is_recalled, message_type FROM messages WHERE rowid > :r;"));
         newRows.bindValue(QStringLiteral(":r"), maxRowBefore);
         if (newRows.exec()) {
             while (newRows.next()) {
@@ -2083,6 +2093,7 @@ ZaloOfflineStore::MergeResult ZaloOfflineStore::mergeFromSnapshot(const QString&
                 item.senderName = newRows.value(2).toString();
                 item.text = newRows.value(3).toString();
                 item.senderId = newRows.value(4).toString();
+                item.messageType = newRows.value(6).toString();
                 indexMessage(item.id, item, newRows.value(0).toLongLong());
             }
         }

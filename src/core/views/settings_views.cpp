@@ -96,6 +96,7 @@ QStringList ShortcutLayout::chipsFor(const QString& combo) const {
 }
 
 void ShortcutLayout::rebuild() {
+    for (ShortcutGroupView* old : std::as_const(m_groups)) old->deleteLater();
     m_groups.clear();
 
     QStringList grouped;

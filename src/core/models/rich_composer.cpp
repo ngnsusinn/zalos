@@ -418,16 +418,35 @@ QVariantList RichComposer::exportStyles(const QTextDocument* document) {
 
 void RichComposer::applyStyles(QTextDocument* document, const QVariantList& styles) {
     if (!document) return;
-    RichComposer helper;
-    helper.attachDocument(document);
+    const int docLen = qMax(0, document->characterCount() - 1);
+    if (docLen <= 0) return;
     for (const QVariant& v : styles) {
         const QVariantMap m = v.toMap();
         const QString st = m.value("st").toString();
         const int start = m.value("start").toInt();
-        const int end = start + m.value("len").toInt();
-        if (end <= start || !isKnownStyle(st)) continue;
+        const int len = m.value("len").toInt();
+        if (start < 0 || start >= docLen || len <= 0 || !isKnownStyle(st)) continue;
+        const int end = start + qMin(len, docLen - start);
         if (st.startsWith(QLatin1String("lst_"))) {
-            helper.toggleList(st, start, end);
+            const QTextListFormat::Style listStyle = st == QLatin1String("lst_2")
+                                                         ? QTextListFormat::ListDecimal
+                                                         : QTextListFormat::ListDisc;
+            QTextListFormat lf;
+            lf.setStyle(listStyle);
+            lf.setIndent(1);
+            for (QTextBlock b = document->findBlock(start); b.isValid(); b = b.next()) {
+                if (listKey(b) != st) {
+                    if (QTextList* old = b.textList()) old->remove(b);
+                    QTextBlock prev = b.previous();
+                    if (prev.isValid() && prev.textList() && listKey(prev) == st) {
+                        prev.textList()->add(b);
+                    } else {
+                        QTextCursor bc(b);
+                        bc.createList(lf);
+                    }
+                }
+                if (b.position() + b.length() > end) break;
+            }
         } else if (const int level = parseIndentLevel(st); level > 0) {
             for (QTextBlock b = document->findBlock(start); b.isValid(); b = b.next()) {
                 if (QTextList* l = b.textList()) l->remove(b);

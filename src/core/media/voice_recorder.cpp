@@ -1,4 +1,5 @@
 #include "voice_recorder.h"
+#include "fs/file_utils.h"
 #include "platform/multimedia_support.h"
 
 #include <QAudioDevice>
@@ -26,6 +27,13 @@ QMediaFormat aacFormat() {
 }
 
 bool hasCaptureDeviceNode() {
+    if (Fs::FileUtils::sandboxed()) return true;
+    const QString runtimeDir = QStandardPaths::writableLocation(QStandardPaths::RuntimeLocation);
+    if (!runtimeDir.isEmpty()
+        && (QFile::exists(runtimeDir + QStringLiteral("/pipewire-0"))
+            || QFile::exists(runtimeDir + QStringLiteral("/pulse/native")))) {
+        return true;
+    }
     const QDir snd(QStringLiteral("/dev/snd"));
     return snd.exists() && !snd.entryList({QStringLiteral("pcm*c")}, QDir::System).isEmpty();
 }

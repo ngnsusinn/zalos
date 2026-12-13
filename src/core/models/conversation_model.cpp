@@ -433,11 +433,16 @@ bool ConversationModel::updateProfile(const QString& convId, const QString& name
     if (!changed) return false;
     const int row = filteredRow(convId);
     if (row >= 0) {
-        m_filteredItems[row] = m_allItems[i];
+        auto& dst = m_filteredItems[row];
+        const auto& src = m_allItems[i];
+        dst.name = src.name;
+        dst.foldedName = src.foldedName;
+        dst.avatarUrl = src.avatarUrl;
+        dst.memberCount = src.memberCount;
         const QModelIndex idx = index(row);
         emit dataChanged(idx, idx, {NameRole, AvatarUrlRole, MemberCountRole, IsOfficialRole});
     }
-    if (nameChanged && (!m_searchQuery.isEmpty() || m_strangerOnly || m_typeFilter == QLatin1String("stranger")))
+    if (nameChanged && (!m_searchQuery.isEmpty() || m_strangerOnly || m_hideStrangers || m_typeFilter == QLatin1String("stranger")))
         applyFilterFor(convId);
     return true;
 }
@@ -831,6 +836,7 @@ void ConversationModel::clearAll() {
     m_archivedIds.clear();
     m_splitPriorityInbox = true;
     m_strangerOnly = false;
+    m_hideStrangers = false;
     m_friendsKnown = false;
     m_friendIds.clear();
     m_officialIds.clear();

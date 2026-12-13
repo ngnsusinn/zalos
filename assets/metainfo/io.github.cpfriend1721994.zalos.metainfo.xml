@@ -41,6 +41,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.5.6" date="2026-12-13">
+      <description>
+        <p>System-wide stability, backup, and security hardening: fixes mention integer overflow, backup inflate and integrity verification edge cases, account-switch cache race conditions, WebSocket worker thread-safety, passcode lockout enforcement, sandbox/Bluetooth microphone detection, and recycled chat delegate state.</p>
+      </description>
+    </release>
     <release version="1.5.5" date="2026-12-13">
       <description>
         <p>Suppresses hidden, silent, and admin-only member leave notices in groups for regular members, opens Zalo group invite links clicked inside chat messages in the in-app join modal instead of an external browser, applies natural desktop scrolling physics to the chat message list, and switches in-app updates and release links to ngnsusinn/zalos.</p>

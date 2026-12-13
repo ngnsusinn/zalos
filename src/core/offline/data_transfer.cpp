@@ -398,7 +398,7 @@ ReadEntryResult readEntryToDevice(QFile& archive, QIODevice* outDevice, qint64 m
         } else {
             zs.next_in = reinterpret_cast<Bytef*>(inBuf.data());
             zs.avail_in = uInt(n);
-            while (zs.avail_in > 0) {
+            do {
                 zs.next_out = reinterpret_cast<Bytef*>(outBuf.data());
                 zs.avail_out = uInt(outBuf.size());
                 const int ret = inflate(&zs, Z_NO_FLUSH);
@@ -426,7 +426,8 @@ ReadEntryResult readEntryToDevice(QFile& archive, QIODevice* outDevice, qint64 m
                     streamEnded = true;
                     break;
                 }
-            }
+                if (ret == Z_BUF_ERROR && produced == 0) break;
+            } while (zs.avail_in > 0 || zs.avail_out == 0);
         }
     }
 
@@ -909,8 +910,8 @@ void DataTransfer::importArchive(const QString& resolved, const QString& accHash
                 failMsg = trText("Không đọc được phần cuối tệp sao lưu.", "Couldn't read backup footer.");
             } else {
                 const QByteArray footer = in.read(16);
-                const quint64 manifestOffset = readU64be(footer.constData());
-                const quint32 footerVer = readU32be(footer.constData() + 8);
+                const quint64 manifestOffset = footer.size() == 16 ? readU64be(footer.constData()) : 0;
+                const quint32 footerVer = footer.size() == 16 ? readU32be(footer.constData() + 8) : 0;
                 if (footer.size() != 16 || std::memcmp(footer.constData() + 12, kFooterMagic, 4) != 0
                     || footerVer != kFormatVersion || manifestOffset < sizeof(kMagic)
                     || qint64(manifestOffset) >= fSize - 16) {
@@ -949,7 +950,7 @@ void DataTransfer::importArchive(const QString& resolved, const QString& accHash
                             if (!in.seek(sizeof(kMagic))) {
                                 failMsg = trText("Không đọc lại được đầu tệp sao lưu.", "Couldn't rewind backup file.");
                             } else {
-                                int extractedCount = 0;
+                                QSet<QString> seenEntries;
                                 bool failed = false;
                                 const qint64 extractBudget = std::min<qint64>(qint64(32) << 30,
                                                                               std::max<qint64>(qint64(512) << 20, fSize * 8));
@@ -960,6 +961,7 @@ void DataTransfer::importArchive(const QString& resolved, const QString& accHash
                                         failed = true;
                                         break;
                                     }
+                                    const qint64 entryStart = in.pos();
                                     QByteArray peekLen = in.read(4);
                                     if (peekLen.size() != 4) {
                                         failMsg = trText("Tệp sao lưu bị cắt cụt.", "Backup file is truncated.");
@@ -973,11 +975,23 @@ void DataTransfer::importArchive(const QString& resolved, const QString& accHash
                                         failed = true;
                                         break;
                                     }
-                                    const QString entryPath = QString::fromUtf8(in.read(nLen));
-                                    in.seek(in.pos() - 4 - qint64(nLen));
-                                    if (!isSafeRelativePath(entryPath)) {
+                                    const QByteArray rawName = in.read(nLen);
+                                    if (rawName.size() != qint64(nLen) || !in.seek(entryStart)) {
+                                        failMsg = trText("Tệp sao lưu bị cắt cụt.", "Backup file is truncated.");
+                                        failed = true;
+                                        break;
+                                    }
+                                    const QString entryPath = QString::fromUtf8(rawName);
+                                    if (!isSafeRelativePath(entryPath) || !expectedEntries.contains(entryPath)
+                                        || seenEntries.contains(entryPath)) {
                                         failMsg = trText("Tệp sao lưu chứa đường dẫn không hợp lệ.",
                                                          "Backup contains an unsafe path.");
+                                        failed = true;
+                                        break;
+                                    }
+                                    if (extractedBytes >= extractBudget) {
+                                        failMsg = trText("Kiểm tra toàn vẹn tệp sao lưu thất bại.",
+                                                         "Backup checksum verification failed.");
                                         failed = true;
                                         break;
                                     }
@@ -991,10 +1005,10 @@ void DataTransfer::importArchive(const QString& resolved, const QString& accHash
                                         break;
                                     }
                                     const ReadEntryResult er = readEntryToDevice(
-                                        in, &outFile, std::max<qint64>(1, extractBudget - extractedBytes), *cancelFlag);
+                                        in, &outFile, extractBudget - extractedBytes, *cancelFlag);
                                     outFile.close();
                                     extractedBytes += qint64(er.rawSize);
-                                    if (!er.ok || !expectedEntries.contains(er.path)
+                                    if (!er.ok || er.path != entryPath || !expectedEntries.contains(er.path)
                                         || qint64(er.rawSize) != expectedEntries.value(er.path).first
                                         || er.actualSha != expectedEntries.value(er.path).second) {
                                         QFile::remove(dst);
@@ -1005,9 +1019,9 @@ void DataTransfer::importArchive(const QString& resolved, const QString& accHash
                                         failed = true;
                                         break;
                                     }
-                                    ++extractedCount;
+                                    seenEntries.insert(er.path);
                                     if (self && !expectedEntries.isEmpty()) {
-                                        const qreal p = 0.85 * (qreal(extractedCount) / qreal(expectedEntries.size()));
+                                        const qreal p = 0.85 * (qreal(seenEntries.size()) / qreal(expectedEntries.size()));
                                         if (QObject* app = QCoreApplication::instance()) {
                                             QMetaObject::invokeMethod(app, [self, p]() {
                                                 if (self && self->m_busy) self->setProgressValue(p);
@@ -1015,7 +1029,7 @@ void DataTransfer::importArchive(const QString& resolved, const QString& accHash
                                         }
                                     }
                                 }
-                                if (!failed && extractedCount != expectedEntries.size()) {
+                                if (!failed && seenEntries.size() != expectedEntries.size()) {
                                     failMsg = trText("Bản sao lưu thiếu tệp dữ liệu.", "Backup is missing expected entries.");
                                 } else if (!failed) {
                                     ok = true;
@@ -1106,10 +1120,17 @@ QVector<ZaloOfflineStore::AttachmentCandidate> DataTransfer::restoreAttachments(
 
 void DataTransfer::startPcExport(const QString& path, bool messages, bool photos, bool videos, bool files, bool voice,
                                  PcBackup::KeyPtr key) {
+    if (!messages && (photos || videos || files || voice)) {
+        const auto error = trText("Xuất dữ liệu Zalo PC cần chọn kèm mục Tin nhắn để đóng gói media.",
+                                  "Zalo PC export requires Messages to be selected in order to package media.");
+        finishState(error);
+        emit exportFinished(false, path, error);
+        return;
+    }
     const QString owner = m_offlineStore ? m_offlineStore->ownerUid() : QString();
     auto temp = std::make_shared<QTemporaryDir>(Platform::StorageManager::privateTempDir() + "/zlzip-XXXXXX");
     const QString snapshot = temp->filePath("offline.db");
-    if (!temp->isValid() || !m_offlineStore->snapshotTo(snapshot)) {
+    if (!temp->isValid() || !m_offlineStore || !m_offlineStore->snapshotTo(snapshot)) {
         const auto error = trText("Không chụp được dữ liệu để xuất.", "Cannot snapshot export data.");
         finishState(error);
         emit exportFinished(false, path, error);

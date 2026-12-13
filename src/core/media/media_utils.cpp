@@ -103,10 +103,19 @@ QString MediaUtils::saveVideoThumbCache(const QString& key, const QByteArray& pn
 QString MediaUtils::generateCachedThumbnailFs(const QString& inputPath, const QString& cacheKey, int width, int height) {
     const QString existing = cachedVideoThumbPath(cacheKey);
     if (!existing.isEmpty()) return existing;
-    const QString target = videoThumbFilePath(cacheKey);
-    if (target.isEmpty()) return {};
-    if (!generateThumbnailFs(inputPath, target, width, height, 90)) return {};
-    return target;
+    if (inputPath.isEmpty() || cacheKey.isEmpty() || width <= 0 || height <= 0) return {};
+    QImageReader reader(inputPath);
+    reader.setAutoTransform(true);
+    const QImage image = reader.read();
+    if (image.isNull()) return {};
+    const QImage scaled = image.scaled(width, height, Qt::KeepAspectRatio, Qt::SmoothTransformation);
+    QByteArray pngBytes;
+    QBuffer buffer(&pngBytes);
+    if (!buffer.open(QIODevice::WriteOnly)) return {};
+    QImageWriter writer(&buffer, "PNG");
+    writer.setQuality(90);
+    if (!writer.write(scaled)) return {};
+    return saveVideoThumbCache(cacheKey, pngBytes);
 }
 
 bool MediaUtils::isJxlSupported() {

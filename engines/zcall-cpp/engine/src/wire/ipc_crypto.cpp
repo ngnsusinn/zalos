@@ -40,6 +40,7 @@ std::optional<QByteArray> loadKey(const QString& keyFile, QString* error) {
 }
 
 QByteArray ipcEncrypt(const QByteArray& json, const QByteArray& key) {
+    if (key.size() != 16) return {};
     CipherCtx ctx(EVP_CIPHER_CTX_new(), EVP_CIPHER_CTX_free);
     QByteArray out(json.size() + 16, '\0');
     int n1 = 0;
@@ -56,6 +57,7 @@ QByteArray ipcEncrypt(const QByteArray& json, const QByteArray& key) {
 }
 
 std::optional<QByteArray> ipcDecrypt(const QByteArray& hex, const QByteArray& key) {
+    if (key.size() != 16) return std::nullopt;
     int valid = 0;
     while (valid + 1 < hex.size() && std::isxdigit(static_cast<unsigned char>(hex[valid])) &&
            std::isxdigit(static_cast<unsigned char>(hex[valid + 1])))
@@ -94,6 +96,16 @@ FrameParser::FrameParser(QByteArray key, bool expectToken, std::function<void(co
     : m_key(std::move(key)), m_needToken(expectToken), m_onFrame(std::move(onFrame)) {}
 
 void FrameParser::push(const QByteArray& chunk) {
+    constexpr qsizetype kMaxBufferBytes = 16 * 1024 * 1024;
+    if (m_buf.size() + chunk.size() > kMaxBufferBytes) {
+        m_buf.clear();
+        m_chunks.clear();
+        IpcFrame f;
+        f.isError = true;
+        f.error = QStringLiteral("frame buffer overflow");
+        m_onFrame(f);
+        return;
+    }
     m_buf += chunk;
     if (m_needToken) {
         const int nl = m_buf.indexOf('\n');

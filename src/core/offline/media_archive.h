@@ -190,6 +190,7 @@ private:
     QStringList m_removedOrder;
     QSet<QString> m_rescueFailed;
     bool m_batchOpen{false};
+    quint64 m_generation{0};
 
     QNetworkAccessManager* m_nam{nullptr};
     QTimer* m_pumpTimer{nullptr};

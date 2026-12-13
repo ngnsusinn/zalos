@@ -82,7 +82,23 @@ bool AppLock::verify(const QString& passcode) const {
 
 bool AppLock::setPasscode(const QString& current, const QString& passcode) {
     if (passcode.size() < kMinLength) return false;
-    if (hasPasscode() && !verify(current)) return false;
+    if (hasPasscode()) {
+        if (retryAfterSeconds() > 0) return false;
+        if (!verify(current)) {
+            if (++m_failures >= kFreeAttempts) {
+                m_blockedUntil = QDateTime::currentMSecsSinceEpoch() + kPenaltySeconds * 1000;
+                m_retryTick.start();
+            }
+            saveAttempts();
+            emit retryChanged();
+            return false;
+        }
+        m_failures = 0;
+        m_blockedUntil = 0;
+        m_retryTick.stop();
+        saveAttempts();
+        emit retryChanged();
+    }
     QByteArray salt(16, '\0');
     QRandomGenerator::system()->generate(reinterpret_cast<quint32*>(salt.data()),
                                          reinterpret_cast<quint32*>(salt.data() + salt.size()));
@@ -98,7 +114,16 @@ bool AppLock::setPasscode(const QString& current, const QString& passcode) {
 }
 
 bool AppLock::removePasscode(const QString& current) {
-    if (!hasPasscode() || !verify(current)) return false;
+    if (!hasPasscode() || retryAfterSeconds() > 0) return false;
+    if (!verify(current)) {
+        if (++m_failures >= kFreeAttempts) {
+            m_blockedUntil = QDateTime::currentMSecsSinceEpoch() + kPenaltySeconds * 1000;
+            m_retryTick.start();
+        }
+        saveAttempts();
+        emit retryChanged();
+        return false;
+    }
     forgetPasscode();
     return true;
 }
@@ -167,6 +192,7 @@ bool AppLock::unlock(const QString& passcode) {
     }
     m_failures = 0;
     m_blockedUntil = 0;
+    m_retryTick.stop();
     saveAttempts();
     m_locked = false;
     restartIdle();
