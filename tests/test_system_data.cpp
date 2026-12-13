@@ -81,6 +81,18 @@ private slots:
         QVERIFY(model->contains("g-left"));
         QVERIFY(client.isThreadReadOnly("g-left"));
 
+        client.handleGroupControlForTesting("leave", QJsonObject{
+            {"groupId", "g-lock"}, {"sourceId", "u-other"}, {"updateMembers", QJsonArray{}}});
+        QVERIFY(!noticeIn("g-lock", QString::fromUtf8("đã rời nhóm")));
+        client.handleGroupControlForTesting("leave", QJsonObject{
+            {"groupId", "g-lock"}, {"sourceId", "u-other"}, {"silent", 1},
+            {"updateMembers", QJsonArray{QJsonObject{{"id", "u-other"}, {"dName", "Quiet Member"}}}}});
+        QVERIFY(!noticeIn("g-lock", QString::fromUtf8("Quiet Member")));
+        client.handleGroupControlForTesting("leave", QJsonObject{
+            {"groupId", "g-own"}, {"sourceId", "u-other"}, {"silent", 1},
+            {"updateMembers", QJsonArray{QJsonObject{{"id", "u-other"}, {"dName", "Quiet Member"}}}}});
+        QVERIFY(noticeIn("g-own", QString::fromUtf8("Quiet Member đã rời nhóm")));
+
         client.deleteConversation("g-ro");
         client.deleteConversation("g-dis");
         client.deleteConversation("g-left");

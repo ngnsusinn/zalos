@@ -5,11 +5,11 @@
 %global _find_debuginfo_dwz_opts %{nil}
 
 Name:           zalos
-Version:        1.5.4
+Version:        1.5.5
 Release:        1%{?dist}
 Summary:        Native Qt6 (C++/QML) messaging client for Zalo on Linux
 License:        MIT AND BSD-3-Clause AND BSD-2-Clause AND Apache-2.0 AND OFL-1.1 AND LGPL-2.1-or-later AND LGPL-3.0-only AND Unicode-3.0
-URL:            https://github.com/cpfriend1721994/zalos
+URL:            https://github.com/ngnsusinn/zalos
 Source0:        %{name}-%{version}.tar.gz
 
 %global __provides_exclude_from ^%{_libdir}/%{name}/(qt6)/.*$
@@ -94,6 +94,12 @@ desktop-file-validate %{buildroot}%{_datadir}/applications/%{name}.desktop
 %license %{_datadir}/%{name}/fonts/NotoSans-OFL.txt
 
 %changelog
+* Sun Dec 13 2026 Zalos Team <dev@zalos.local> - 1.5.5-1
+- Hide silent, empty-name, and admin-only group leave notices for regular members.
+- Apply desktop scrolling physics to the chat message list matching the sidebar conversation list.
+- Point in-app updates, AppImage zsync, and project URLs to https://github.com/ngnsusinn/zalos.
+- Open zalo.me/g/ group invite links clicked inside chat messages in the in-app Join Group modal.
+
 * Sun Dec 13 2026 Zalos Team <dev@zalos.local> - 1.5.4-1
 - Allow running in the background when closing the window on tray-less desktops and add Quit Zalos in the account menu.
 - Improve sidebar conversation list scrolling physics, hoverable scrollbars, cache buffer, and top-pin tracking.

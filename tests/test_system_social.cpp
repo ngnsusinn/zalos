@@ -270,6 +270,11 @@ private slots:
         client.openLink("https://zalo.me/g/abcdef123");
         QVERIFY(client.groupAdmin()->joinOpen());
         client.groupAdmin()->closeJoin();
+        QVERIFY(GroupAdmin::isGroupLink("https://chat.zalo.me/g/tpei1vk5er4g9l7oanam"));
+        client.scanAndOpenUrl("https://zalo.me/g/tpei1vk5er4g9l7oanam");
+        QVERIFY(client.groupAdmin()->joinOpen());
+        QCOMPARE(client.groupAdmin()->preview().value("link").toString(), QString("https://zalo.me/g/tpei1vk5er4g9l7oanam"));
+        client.groupAdmin()->closeJoin();
         client.groupAdmin()->openManage("g-2");
         QVERIFY(client.groupAdmin()->canAdminister());
         QCOMPARE(client.groupAdmin()->settings().value("lockSendMsg").toBool(), true);

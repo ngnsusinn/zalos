@@ -9,7 +9,7 @@ WORKSPACE_DIR="${WORKSPACE_DIR:-/workspace}"
 BUILD_DIR="${WORKSPACE_DIR}/build-deb"
 PKG_DIR="${BUILD_DIR}/pkg"
 OUTPUT_DIR="${WORKSPACE_DIR}/dist"
-ZALOS_VERSION="1.5.4"
+ZALOS_VERSION="1.5.5"
 REVISION="1"
 case "${ZALOS_TARGET_ARCH:-$(dpkg --print-architecture)}" in
     aarch64|arm64) ARCH="arm64" ;;
@@ -72,7 +72,7 @@ Maintainer: Zalos Developers <noreply@zalos.invalid>
 Installed-Size: ${INSTALLED_SIZE}
 Section: net
 Priority: optional
-Homepage: https://github.com/cpfriend1721994/zalos
+Homepage: https://github.com/ngnsusinn/zalos
 Depends: ${PKG_DEPENDS}
 Recommends: libopenh264-7 | libopenh264-8
 Suggests: cups-client

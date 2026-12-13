@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ---
 
+## [1.5.5] - 2026-12-13
+
+### Changed
+
+- **Update & Sync Source:** points in-app update checks, release notes links, AppImage zsync updates, and packaging metadata to `https://github.com/ngnsusinn/zalos`.
+
+### Fixed
+
+- **Silent & Admin-Only Group Leave Notices:** suppresses hidden/empty-name (`left the group`), silent-leave, and `lockViewMember` leave/removal notices for regular group members so they match official Zalo behavior while still keeping member counts synced and showing notices to group owners/admins.
+- **Natural Chat Message Scrolling:** applies the same desktop scroll physics (`StopAtBounds`, `VerticalFlick`, `flickDeceleration: 5000`, `maximumFlickVelocity: 2500`, `pixelAligned: true`, larger `cacheBuffer`, and stopping pending sticky-scroll timers on manual movement) to the chat message list in `ChatArea.qml`.
+- **In-App Group Invite & Zalo Links in Chat:** clicking `zalo.me/g/…` (and `chat.zalo.me/g/…` / `zaloapp.com/g/…` / other Zalo deep links) inside chat messages now opens the in-app **Join a group by link** modal instead of launching an external browser.
+
 ## [1.5.4] - 2026-12-13
 
 ### Added

@@ -3,7 +3,7 @@ set -euo pipefail
 
 INPUT_DIR="${1:?Usage: $0 <input-pkgs-dir> <output-repo-dir>}"
 OUT_DIR="${2:?Usage: $0 <input-pkgs-dir> <output-repo-dir>}"
-REPO_BASE_URL="${REPO_BASE_URL:-https://cpfriend1721994.github.io/zalos}"
+REPO_BASE_URL="${REPO_BASE_URL:-https://ngnsusinn.github.io/zalos}"
 REDIRECT_URL="${REDIRECT_URL:-https://zalos.pages.dev/}"
 
 if [ -n "${GPG_PRIVATE_KEY_FILE:-}" ] && [ -r "${GPG_PRIVATE_KEY_FILE}" ]; then

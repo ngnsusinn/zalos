@@ -2190,6 +2190,9 @@ private slots:
         chatItem->setHeight(360);
         auto* msgList = chatItem->findChild<QQuickItem*>(QStringLiteral("messageList"));
         QVERIFY(msgList != nullptr);
+        QCOMPARE(msgList->property("boundsBehavior").toInt(), 0);
+        QCOMPARE(msgList->property("flickDeceleration").toReal(), 5000.0);
+        QCOMPARE(msgList->property("pixelAligned").toBool(), true);
         QMetaObject::invokeMethod(msgList, "scrollMessagesBy", Q_ARG(double, -160.0));
         QVERIFY(msgList->property("contentY").isValid());
     }

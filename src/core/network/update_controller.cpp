@@ -195,7 +195,7 @@ void UpdateController::checkForUpdates() {
     emit updateCheckChanged();
 
     QNetworkAccessManager* nam = ensureUpdateNam();
-    QNetworkRequest req(QUrl(QStringLiteral("https://api.github.com/repos/cpfriend1721994/zalos/releases/latest")));
+    QNetworkRequest req(QUrl(QStringLiteral("https://api.github.com/repos/ngnsusinn/zalos/releases/latest")));
     req.setTransferTimeout(15000);
     req.setRawHeader("Accept", "application/vnd.github+json");
     req.setRawHeader("User-Agent", QByteArray("Zalos/") + appVersion().toUtf8());
@@ -228,7 +228,7 @@ void UpdateController::checkForUpdates() {
         guard->m_latestVersion = tag;
         guard->m_updateNotes = releaseNotesText(obj.value(QStringLiteral("body")).toString());
         guard->m_updateUrl = htmlUrl.isEmpty()
-                      ? QStringLiteral("https://github.com/cpfriend1721994/zalos/releases")
+                      ? QStringLiteral("https://github.com/ngnsusinn/zalos/releases")
                       : htmlUrl;
         if (compareVersions(tag, guard->appVersion()) > 0) {
             guard->m_updateAvailable = true;
@@ -343,7 +343,7 @@ QString UpdateController::whatsNewUrl() const {
     if (m_whatsNewVersion.isEmpty()) return QString();
     QString tag = m_whatsNewVersion;
     if (!tag.startsWith(QLatin1Char('v'))) tag.prepend(QLatin1Char('v'));
-    return QStringLiteral("https://github.com/cpfriend1721994/zalos/releases/tag/") + tag;
+    return QStringLiteral("https://github.com/ngnsusinn/zalos/releases/tag/") + tag;
 }
 
 void UpdateController::dismissWhatsNew() {

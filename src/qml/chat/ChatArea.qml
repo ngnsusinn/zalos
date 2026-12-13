@@ -1366,6 +1366,11 @@ Rectangle {
                 visible: !root.docsMode
                 objectName: "messageList"
                 activeFocusOnTab: true
+                boundsBehavior: Flickable.StopAtBounds
+                flickableDirection: Flickable.VerticalFlick
+                flickDeceleration: 5000
+                maximumFlickVelocity: 2500
+                pixelAligned: true
                 anchors.fill: parent
                 clip: true
                 TapHandler {
@@ -1374,7 +1379,7 @@ Rectangle {
                 }
                 model: ZaloClient.messageModel
                 reuseItems: true
-                cacheBuffer: Math.round(Math.max(Theme.dp(600), height))
+                cacheBuffer: Math.round(Math.max(Theme.dp(720), height))
                 readonly property real viewportY: Math.floor(contentY / 120) * 120
                 spacing: 0
                 topMargin: pinBar.visible ? Theme.dp(16) + Theme.dp(56) : Theme.dp(16)
@@ -1443,6 +1448,7 @@ Rectangle {
                 readonly property real distanceToEnd: Math.max(0, originY + contentHeight + bottomMargin - height - contentY)
                 property real lastContentY: 0
                 property bool resetting: false
+                onMovementStarted: stickyFollowTimer.stop()
                 onContentYChanged: {
                     const previous = lastContentY;
                     lastContentY = contentY;

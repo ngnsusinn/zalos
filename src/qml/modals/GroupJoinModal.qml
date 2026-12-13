@@ -23,6 +23,9 @@ Item {
 
     function close(): void { ZaloClient.groupAdmin.closeJoin(); }
 
+    onPreviewLinkChanged: {
+        if (root.previewLink.length > 0 && linkField.text !== root.previewLink) linkField.text = root.previewLink;
+    }
     Component.onCompleted: {
         linkField.text = root.previewLink;
         if (linkField.text.length === 0) linkField.forceActiveFocus();

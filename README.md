@@ -6,10 +6,10 @@
 
 **High-performance, ultra-lightweight native Qt 6 client for Zalo on Linux**
 
-[![CI/CD Pipeline](https://github.com/cpfriend1721994/zalos/actions/workflows/ci.yml/badge.svg)](https://github.com/cpfriend1721994/zalos/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/github/v/release/cpfriend1721994/zalos?color=blue)](https://github.com/cpfriend1721994/zalos/releases/latest)
-[![Total Downloads](https://img.shields.io/github/downloads/cpfriend1721994/zalos/total?color=success)](https://github.com/cpfriend1721994/zalos/releases)
-[![GitHub Stars](https://img.shields.io/github/stars/cpfriend1721994/zalos?style=flat&color=yellow)](https://github.com/cpfriend1721994/zalos/stargazers)
+[![CI/CD Pipeline](https://github.com/ngnsusinn/zalos/actions/workflows/ci.yml/badge.svg)](https://github.com/ngnsusinn/zalos/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/ngnsusinn/zalos?color=blue)](https://github.com/ngnsusinn/zalos/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/ngnsusinn/zalos/total?color=success)](https://github.com/ngnsusinn/zalos/releases)
+[![GitHub Stars](https://img.shields.io/github/stars/ngnsusinn/zalos?style=flat&color=yellow)](https://github.com/ngnsusinn/zalos/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Wayland%20%7C%20X11-purple.svg)](#-features)
 [![Architecture](https://img.shields.io/badge/Arch-x86__64%20%7C%20aarch64-teal.svg)](#-installation)
@@ -95,28 +95,28 @@ minimal installs without optional packages; CI builds and publishes the packages
 
 ### Ubuntu / Debian — APT Repository (recommended)
 ```bash
-curl -fsSL https://cpfriend1721994.github.io/zalos/zalos.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zalos.gpg
-echo "deb [signed-by=/usr/share/keyrings/zalos.gpg] https://cpfriend1721994.github.io/zalos/apt stable main" | sudo tee /etc/apt/sources.list.d/zalos.list
+curl -fsSL https://ngnsusinn.github.io/zalos/zalos.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zalos.gpg
+echo "deb [signed-by=/usr/share/keyrings/zalos.gpg] https://ngnsusinn.github.io/zalos/apt stable main" | sudo tee /etc/apt/sources.list.d/zalos.list
 sudo apt update && sudo apt install -y zalos
 ```
 
 ### Fedora — DNF Repository (recommended)
 ```bash
-sudo curl -fsSL https://cpfriend1721994.github.io/zalos/zalos.repo -o /etc/yum.repos.d/zalos.repo
+sudo curl -fsSL https://ngnsusinn.github.io/zalos/zalos.repo -o /etc/yum.repos.d/zalos.repo
 sudo dnf install -y zalos
 ```
 
 ### Ubuntu 24.04+ (`.deb` single file)
 ```bash
 ARCH=$(dpkg --print-architecture)
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*${ARCH}\.deb" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*${ARCH}\.deb" | head -1)
 wget -O zalos.deb "$URL"
 sudo apt install ./zalos.deb
 ```
 
 ### Fedora 43+ (`.rpm` single file)
 ```bash
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*fc43\.$(uname -m)\.rpm" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*fc43\.$(uname -m)\.rpm" | head -1)
 sudo dnf install "$URL"
 ```
 
@@ -135,14 +135,14 @@ sudo snap connect zalos:audio-record
 
 ### NixOS / Nix
 ```bash
-nix run github:cpfriend1721994/zalos
-nix profile install github:cpfriend1721994/zalos
+nix run github:ngnsusinn/zalos
+nix profile install github:ngnsusinn/zalos
 ```
 
 ### AppImage (portable, glibc ≥ 2.35)
 ```bash
 ARCH=$(uname -m)
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*-${ARCH}\.AppImage" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*-${ARCH}\.AppImage" | head -1)
 wget -O Zalos.AppImage "$URL"
 chmod +x Zalos.AppImage
 ./Zalos.AppImage
@@ -195,7 +195,7 @@ Sources: [Qt 6.12.1](https://download.qt.io/official_releases/qt/6.12/6.12.1/sub
 Builds run in containers, so the only prerequisites are `docker` (or `podman`) with Compose and Git.
 
 ```bash
-git clone https://github.com/cpfriend1721994/zalos.git
+git clone https://github.com/ngnsusinn/zalos.git
 cd zalos
 
 docker compose run --rm build
@@ -206,7 +206,7 @@ docker compose run --rm package-appimage
 
 The AppImage is written to `dist/`. The `.deb`, `.rpm`, Snap and Nix packages are built by CI when a version tag is pushed.
 
-Pushing a semantic tag (`git tag v1.5.4 && git push origin v1.5.4 builds the full package set. The GitHub Release, the APT/DNF repositories, the Snap store and the Flathub update are published only when every package job succeeds.
+Pushing a semantic tag (`git tag v1.5.5 && git push origin v1.5.5 builds the full package set. The GitHub Release, the APT/DNF repositories, the Snap store and the Flathub update are published only when every package job succeeds.
 
 See [CONTRIBUTING.md](CONTRIBUTING.md) for the contributor workflow.
 

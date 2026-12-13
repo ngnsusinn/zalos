@@ -19,7 +19,7 @@
     content="Zalos — ứng dụng nhắn tin native viết bằng C++20 &amp; Qt 6.12 QML AOT cho Zalo trên Linux (~27–33 MB đóng gói kèm sẵn Qt 6.12.1, chỉ ~40–65 MB RAM). Khởi động tức thì, đồ họa 60 FPS mượt mà, tìm kiếm tiếng Việt siêu tốc, đồng bộ lịch sử mã hóa từ điện thoại, gọi thoại/video 1-1 và gọi nhóm, xem trước bản đồ vị trí, chụp màn hình, kho My Documents và công cụ zBusiness trực tiếp. Mã nguồn mở hoàn toàn (AppImage, .deb, RPM, Snap, Nix).">
   <link rel="canonical" href="https://zalos.pages.dev/">
   <link rel="icon" type="image/svg+xml"
-    href="https://raw.githubusercontent.com/cpfriend1721994/zalos/main/assets/icons/zalos.svg">
+    href="https://raw.githubusercontent.com/ngnsusinn/zalos/main/assets/icons/zalos.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link
@@ -1200,10 +1200,10 @@
   <header class="site-header">
     <div class="container header-inner">
       <a href="#" class="brand-lockup">
-        <img src="https://raw.githubusercontent.com/cpfriend1721994/zalos/main/assets/icons/zalos.svg"
+        <img src="https://raw.githubusercontent.com/ngnsusinn/zalos/main/assets/icons/zalos.svg"
           alt="Biểu tượng Zalos" data-en-alt="Zalos logo" class="brand-logo" width="28" height="28">
         <span>Zalos</span>
-        <span class="version-pill">v1.5.4</span>
+        <span class="version-pill">v1.5.5</span>
       </a>
 
       <nav aria-label="Điều hướng chính" data-en-aria="Main navigation">
@@ -1234,7 +1234,7 @@
           </svg>
         </button>
 
-        <a href="https://github.com/cpfriend1721994/zalos" target="_blank" rel="noopener" class="icon-btn"
+        <a href="https://github.com/ngnsusinn/zalos" target="_blank" rel="noopener" class="icon-btn"
           aria-label="Mã nguồn trên GitHub" data-en-aria="Source code on GitHub">
           <svg aria-hidden="true" viewBox="0 0 24 24" style="fill: currentColor; stroke: none;">
             <path
@@ -1263,11 +1263,11 @@
           </p>
 
           <div class="hero-cta-row">
-            <a href="https://github.com/cpfriend1721994/zalos/releases/latest" class="btn-primary">
+            <a href="https://github.com/ngnsusinn/zalos/releases/latest" class="btn-primary">
               <svg aria-hidden="true" viewBox="0 0 24 24">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4M7 10l5 5 5-5M12 15V3" />
               </svg>
-              <span data-en="Download release v1.5.4">Tải bản phát hành v1.5.4</span>
+              <span data-en="Download release v1.5.5">Tải bản phát hành v1.5.5</span>
             </a>
             <a href="#install" class="btn-secondary">
               <span data-en="Installation guide">Hướng dẫn cài đặt</span>
@@ -1614,8 +1614,8 @@
                 Dành cho <strong>Ubuntu 24.04 LTS+</strong>, Linux Mint 22+, Pop!_OS 24.04+, Zorin OS 18+ — tự động nhận kiến trúc và cập nhật qua <code class="inline-code">apt upgrade</code>:</p>
               <div class="code-block-wrap">
                 <button type="button" class="copy-btn" data-copy-target="code-apt">Sao chép</button>
-                <pre id="code-apt" class="code-pre" tabindex="0"><code>curl -fsSL https://cpfriend1721994.github.io/zalos/zalos.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zalos.gpg
-echo "deb [signed-by=/usr/share/keyrings/zalos.gpg] https://cpfriend1721994.github.io/zalos/apt stable main" | sudo tee /etc/apt/sources.list.d/zalos.list
+                <pre id="code-apt" class="code-pre" tabindex="0"><code>curl -fsSL https://ngnsusinn.github.io/zalos/zalos.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zalos.gpg
+echo "deb [signed-by=/usr/share/keyrings/zalos.gpg] https://ngnsusinn.github.io/zalos/apt stable main" | sudo tee /etc/apt/sources.list.d/zalos.list
 sudo apt update &amp;&amp; sudo apt install -y zalos</code></pre>
               </div>
               <ul style="color: var(--text-secondary); margin: 0.75rem 0 0; padding-left: 1.25rem;">
@@ -1634,7 +1634,7 @@ sudo apt update &amp;&amp; sudo apt install -y zalos</code></pre>
               </p>
               <div class="code-block-wrap">
                 <button type="button" class="copy-btn" data-copy-target="code-dnf">Sao chép</button>
-                <pre id="code-dnf" class="code-pre" tabindex="0"><code>sudo curl -fsSL https://cpfriend1721994.github.io/zalos/zalos.repo -o /etc/yum.repos.d/zalos.repo
+                <pre id="code-dnf" class="code-pre" tabindex="0"><code>sudo curl -fsSL https://ngnsusinn.github.io/zalos/zalos.repo -o /etc/yum.repos.d/zalos.repo
 sudo dnf install -y zalos</code></pre>
               </div>
               <ul style="color: var(--text-secondary); margin: 0.75rem 0 0; padding-left: 1.25rem;">
@@ -1654,7 +1654,7 @@ sudo dnf install -y zalos</code></pre>
               <div class="code-block-wrap">
                 <button type="button" class="copy-btn" data-copy-target="code-deb">Sao chép</button>
                 <pre id="code-deb" class="code-pre" tabindex="0"><code>ARCH=$(dpkg --print-architecture)
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*${ARCH}\.deb" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*${ARCH}\.deb" | head -1)
 wget -O zalos.deb "$URL"
 sudo apt install ./zalos.deb</code></pre>
               </div>
@@ -1675,7 +1675,7 @@ sudo apt install ./zalos.deb</code></pre>
               <div class="code-block-wrap">
                 <button type="button" class="copy-btn" data-copy-target="code-rpm">Sao chép</button>
                 <pre id="code-rpm" class="code-pre"
-                  tabindex="0"><code>URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*fc43\.$(uname -m)\.rpm" | head -1)
+                  tabindex="0"><code>URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*fc43\.$(uname -m)\.rpm" | head -1)
 sudo dnf install "$URL"</code></pre>
               </div>
               <ul style="color: var(--text-secondary); margin: 0.75rem 0 0; padding-left: 1.25rem;">
@@ -1713,7 +1713,7 @@ sudo dnf install "$URL"</code></pre>
               <div class="code-block-wrap">
                 <button type="button" class="copy-btn" data-copy-target="code-appimage">Sao chép</button>
                 <pre id="code-appimage" class="code-pre" tabindex="0"><code>ARCH=$(uname -m)
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*-${ARCH}\.AppImage" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*-${ARCH}\.AppImage" | head -1)
 wget -O Zalos.AppImage "$URL"
 chmod +x Zalos.AppImage
 ./Zalos.AppImage</code></pre>
@@ -1737,10 +1737,10 @@ chmod +x Zalos.AppImage
               <div class="code-block-wrap">
                 <button type="button" class="copy-btn" data-copy-target="code-nix">Sao chép</button>
                 <pre id="code-nix" class="code-pre" tabindex="0"><code># Run directly, no install
-nix run github:cpfriend1721994/zalos
+nix run github:ngnsusinn/zalos
 
 # Install into user profile
-nix profile install github:cpfriend1721994/zalos</code></pre>
+nix profile install github:ngnsusinn/zalos</code></pre>
               </div>
               <ul style="color: var(--text-secondary); margin: 0.75rem 0 0; padding-left: 1.25rem;">
                 <li data-en="<strong>Voice &amp; video calls:</strong> Ready to use right after installing, no extra setup needed.">
@@ -1756,7 +1756,7 @@ nix profile install github:cpfriend1721994/zalos</code></pre>
                 tuyệt đối:</p>
               <div class="code-block-wrap">
                 <button type="button" class="copy-btn" data-copy-target="code-source">Sao chép</button>
-                <pre id="code-source" class="code-pre" tabindex="0"><code>git clone https://github.com/cpfriend1721994/zalos.git
+                <pre id="code-source" class="code-pre" tabindex="0"><code>git clone https://github.com/ngnsusinn/zalos.git
 cd zalos
 
 docker compose run --rm build            # Compile binary
@@ -1893,11 +1893,11 @@ docker compose run --rm package-appimage # Package AppImage into dist/</code></p
         </p>
       </div>
       <div class="footer-links">
-        <a href="https://github.com/cpfriend1721994/zalos" data-en="GitHub source">Mã nguồn GitHub</a>
-        <a href="https://github.com/cpfriend1721994/zalos/releases" data-en="Releases">Bản phát hành</a>
-        <a href="https://github.com/cpfriend1721994/zalos/issues" data-en="Issues &amp; feedback">Báo lỗi &amp; Góp
+        <a href="https://github.com/ngnsusinn/zalos" data-en="GitHub source">Mã nguồn GitHub</a>
+        <a href="https://github.com/ngnsusinn/zalos/releases" data-en="Releases">Bản phát hành</a>
+        <a href="https://github.com/ngnsusinn/zalos/issues" data-en="Issues &amp; feedback">Báo lỗi &amp; Góp
           ý</a>
-        <a href="https://github.com/cpfriend1721994/zalos/blob/main/CHANGELOG.md" data-en="Changelog">Changelog</a>
+        <a href="https://github.com/ngnsusinn/zalos/blob/main/CHANGELOG.md" data-en="Changelog">Changelog</a>
       </div>
     </div>
   </footer>

@@ -7,6 +7,7 @@
 
 #include <QCoreApplication>
 #include <QFile>
+#include <QJsonDocument>
 #include <QPointer>
 #include <QImage>
 #include <QImageReader>
@@ -133,6 +134,26 @@ void ZaloClient::handleRemoteDeletes(const QJsonArray& entries, const QString& a
     }
 }
 
+static bool isSilentGroupEvent(const QJsonObject& data) {
+    auto flagOn = [](const QJsonObject& obj) {
+        return obj.value("silent").toVariant().toInt() != 0
+               || obj.value("isSilent").toVariant().toInt() != 0
+               || obj.value("is_silent").toVariant().toInt() != 0
+               || obj.value("hideNoti").toVariant().toInt() != 0
+               || obj.value("hide_noti").toVariant().toInt() != 0
+               || (obj.contains("showNoti") && obj.value("showNoti").toVariant().toInt() == 0);
+    };
+    if (flagOn(data)) return true;
+    const QJsonValue extra = data.value("extraData");
+    if (extra.isObject() && flagOn(extra.toObject())) return true;
+    if (extra.isString()) {
+        const QJsonObject parsed = QJsonDocument::fromJson(extra.toString().toUtf8()).object();
+        if (!parsed.isEmpty() && flagOn(parsed)) return true;
+    }
+    const QJsonValue inner = data.value("data");
+    return inner.isObject() && flagOn(inner.toObject());
+}
+
 void ZaloClient::handleGroupControl(const QString& act, const QJsonObject& data) {
     const QString gid = idOf(data.value("groupId").isUndefined() ? data.value("group_id") : data.value("groupId"));
     if (gid.isEmpty()) return;
@@ -147,7 +168,8 @@ void ZaloClient::handleGroupControl(const QString& act, const QJsonObject& data)
         const QJsonObject m = v.toObject();
         const QString id = idOf(m.value("id"));
         if (id == m_myUid) meAffected = true;
-        const QString n = id == m_myUid ? L("bạn", "you") : m.value("dName").toString(displayNameOf(id));
+        QString n = id == m_myUid ? L("bạn", "you") : m.value("dName").toString();
+        if (n.isEmpty() && !id.isEmpty()) n = displayNameOf(id);
         if (!n.isEmpty()) names << n;
         if (!id.isEmpty() && id != m_myUid && !n.isEmpty()) {
             waveIds << id;
@@ -157,6 +179,13 @@ void ZaloClient::handleGroupControl(const QString& act, const QJsonObject& data)
     const qint64 ts = data.value("time").toVariant().toLongLong() > 0 ? data.value("time").toVariant().toLongLong()
                                                                         : QDateTime::currentMSecsSinceEpoch();
     const QString who = names.join(", ");
+    const auto roster = m_groupRosters.constFind(gid);
+    const bool isGroupAdmin = roster != m_groupRosters.cend()
+                              && (roster->creator == m_myUid || roster->admins.contains(m_myUid));
+    const bool hideMemberActivity = m_groupAdmin
+                                    && m_groupAdmin->settingsOf(gid).value("lockViewMember").toVariant().toInt() != 0
+                                    && !isGroupAdmin;
+    const bool silentEvent = isSilentGroupEvent(data);
 
     if (act == "update") {
         const QString name = data.value("groupName").toString();
@@ -182,18 +211,21 @@ void ZaloClient::handleGroupControl(const QString& act, const QJsonObject& data)
             }
         }
         loadGroupInfo({gid});
-        const QVariantMap waveExtra = meAffected || waveIds.isEmpty()
-                                          ? QVariantMap{}
-                                          : QVariantMap{{"waveIds", waveIds}, {"waveNames", waveNames}};
-        addSystemNotice(gid, true, actor.isEmpty() || names.contains(actorName)
-                                       ? L("%1 đã tham gia nhóm", "%1 joined the group").arg(who)
-                                       : L("%1 đã thêm %2 vào nhóm", "%1 added %2").arg(actorName, who), ts, waveExtra);
+        if (!who.isEmpty() && (!silentEvent || isGroupAdmin)) {
+            const QVariantMap waveExtra = meAffected || waveIds.isEmpty()
+                                              ? QVariantMap{}
+                                              : QVariantMap{{"waveIds", waveIds}, {"waveNames", waveNames}};
+            addSystemNotice(gid, true, actor.isEmpty() || names.contains(actorName)
+                                           ? L("%1 đã tham gia nhóm", "%1 joined the group").arg(who)
+                                           : L("%1 đã thêm %2 vào nhóm", "%1 added %2").arg(actorName, who), ts, waveExtra);
+        }
     } else if (act == "leave" || act == "remove_member" || act == "block_member") {
         if (meAffected) {
             markThreadReadOnly(gid, QStringLiteral("removed"), ts);
             return;
         }
         loadGroupInfo({gid});
+        if (who.isEmpty() || hideMemberActivity || (silentEvent && !isGroupAdmin)) return;
         addSystemNotice(gid, true, act == "leave" ? L("%1 đã rời nhóm", "%1 left the group").arg(who)
                                                   : L("%1 đã xóa %2 khỏi nhóm", "%1 removed %2").arg(actorName, who), ts);
     } else if (act == "add_admin" || act == "remove_admin") {
@@ -207,9 +239,11 @@ void ZaloClient::handleGroupControl(const QString& act, const QJsonObject& data)
             emit groupMembersChanged(gid);
             if (gid == m_currentConvId) emit composerStateChanged();
         }
-        addSystemNotice(gid, true, act == "add_admin"
-                                       ? L("%1 đã thêm %2 làm phó nhóm", "%1 made %2 a deputy").arg(actorName, who)
-                                       : L("%1 đã xóa quyền phó nhóm của %2", "%1 removed %2 as deputy").arg(actorName, who), ts);
+        if (!who.isEmpty()) {
+            addSystemNotice(gid, true, act == "add_admin"
+                                           ? L("%1 đã thêm %2 làm phó nhóm", "%1 made %2 a deputy").arg(actorName, who)
+                                           : L("%1 đã xóa quyền phó nhóm của %2", "%1 removed %2 as deputy").arg(actorName, who), ts);
+        }
     } else if (act == "update_board" || act == "new_pin_topic") {
         if (const qint64 pollId = groupTopicPollId(data); pollId > 0) refreshPoll(pollId, true);
     } else if (act == "disperse" || act == "disband") {

@@ -15,8 +15,9 @@ namespace Zalos::Core::Network {
 namespace {
 
 const QRegularExpression& groupLinkPattern() {
-    static const QRegularExpression re(QStringLiteral(R"(^(?:https?://)?(?:www\.)?zalo\.me/g/([A-Za-z0-9_-]{4,64})/?(?:[?#].*)?$)"),
-                                       QRegularExpression::CaseInsensitiveOption);
+    static const QRegularExpression re(
+        QStringLiteral(R"(^(?:https?://)?(?:(?:www|chat)\.)?(?:zalo\.me|zaloapp\.com)/g/([A-Za-z0-9_-]{4,64})/?(?:[?#].*)?$)"),
+        QRegularExpression::CaseInsensitiveOption);
     return re;
 }
 

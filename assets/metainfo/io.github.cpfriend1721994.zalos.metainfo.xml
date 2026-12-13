@@ -22,8 +22,8 @@
     </ul>
   </description>
   <launchable type="desktop-id">zalos.desktop</launchable>
-  <url type="homepage">https://zalos.pages.dev/</url>
-  <url type="bugtracker">https://github.com/cpfriend1721994/zalos/issues</url>
+  <url type="homepage">https://github.com/ngnsusinn/zalos</url>
+  <url type="bugtracker">https://github.com/ngnsusinn/zalos/issues</url>
   <developer id="io.github.cpfriend1721994">
     <name>Zalos Contributors</name>
   </developer>
@@ -41,6 +41,11 @@
     </screenshot>
   </screenshots>
   <releases>
+    <release version="1.5.5" date="2026-12-13">
+      <description>
+        <p>Suppresses hidden, silent, and admin-only member leave notices in groups for regular members, opens Zalo group invite links clicked inside chat messages in the in-app join modal instead of an external browser, applies natural desktop scrolling physics to the chat message list, and switches in-app updates and release links to ngnsusinn/zalos.</p>
+      </description>
+    </release>
     <release version="1.5.4" date="2026-12-13">
       <description>
         <p>Keeps Zalos running in the background when closing the window even on desktops without a system tray, adds a Quit Zalos option in the account menu, and makes sidebar conversation list scrolling feel natural on desktop without rubber-band bounce or unexpected jumps to the top.</p>

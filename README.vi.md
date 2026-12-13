@@ -6,10 +6,10 @@
 
 **Ứng dụng Zalo Desktop native cho Linux — thuần Qt 6, hiệu năng cao & siêu nhẹ**
 
-[![CI/CD Pipeline](https://github.com/cpfriend1721994/zalos/actions/workflows/ci.yml/badge.svg)](https://github.com/cpfriend1721994/zalos/actions/workflows/ci.yml)
-[![Latest Release](https://img.shields.io/github/v/release/cpfriend1721994/zalos?color=blue)](https://github.com/cpfriend1721994/zalos/releases/latest)
-[![Total Downloads](https://img.shields.io/github/downloads/cpfriend1721994/zalos/total?color=success)](https://github.com/cpfriend1721994/zalos/releases)
-[![GitHub Stars](https://img.shields.io/github/stars/cpfriend1721994/zalos?style=flat&color=yellow)](https://github.com/cpfriend1721994/zalos/stargazers)
+[![CI/CD Pipeline](https://github.com/ngnsusinn/zalos/actions/workflows/ci.yml/badge.svg)](https://github.com/ngnsusinn/zalos/actions/workflows/ci.yml)
+[![Latest Release](https://img.shields.io/github/v/release/ngnsusinn/zalos?color=blue)](https://github.com/ngnsusinn/zalos/releases/latest)
+[![Total Downloads](https://img.shields.io/github/downloads/ngnsusinn/zalos/total?color=success)](https://github.com/ngnsusinn/zalos/releases)
+[![GitHub Stars](https://img.shields.io/github/stars/ngnsusinn/zalos?style=flat&color=yellow)](https://github.com/ngnsusinn/zalos/stargazers)
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Wayland%20%7C%20X11-purple.svg)](#-tính-năng)
 [![Architecture](https://img.shields.io/badge/Arch-x86__64%20%7C%20aarch64-teal.svg)](#-cài-đặt)
@@ -93,28 +93,28 @@ Trước mỗi bản phát hành, kiểm tra cài đặt sạch được chạy 
 
 ### Ubuntu / Debian — Kho APT (khuyên dùng)
 ```bash
-curl -fsSL https://cpfriend1721994.github.io/zalos/zalos.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zalos.gpg
-echo "deb [signed-by=/usr/share/keyrings/zalos.gpg] https://cpfriend1721994.github.io/zalos/apt stable main" | sudo tee /etc/apt/sources.list.d/zalos.list
+curl -fsSL https://ngnsusinn.github.io/zalos/zalos.gpg | sudo gpg --dearmor -o /usr/share/keyrings/zalos.gpg
+echo "deb [signed-by=/usr/share/keyrings/zalos.gpg] https://ngnsusinn.github.io/zalos/apt stable main" | sudo tee /etc/apt/sources.list.d/zalos.list
 sudo apt update && sudo apt install -y zalos
 ```
 
 ### Fedora — Kho DNF (khuyên dùng)
 ```bash
-sudo curl -fsSL https://cpfriend1721994.github.io/zalos/zalos.repo -o /etc/yum.repos.d/zalos.repo
+sudo curl -fsSL https://ngnsusinn.github.io/zalos/zalos.repo -o /etc/yum.repos.d/zalos.repo
 sudo dnf install -y zalos
 ```
 
 ### Ubuntu 24.04+ (file `.deb` lẻ)
 ```bash
 ARCH=$(dpkg --print-architecture)
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*${ARCH}\.deb" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*${ARCH}\.deb" | head -1)
 wget -O zalos.deb "$URL"
 sudo apt install ./zalos.deb
 ```
 
 ### Fedora 43+ (file `.rpm` lẻ)
 ```bash
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*fc43\.$(uname -m)\.rpm" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*fc43\.$(uname -m)\.rpm" | head -1)
 sudo dnf install "$URL"
 ```
 
@@ -132,14 +132,14 @@ sudo snap connect zalos:audio-record
 
 ### NixOS / Nix
 ```bash
-nix run github:cpfriend1721994/zalos
-nix profile install github:cpfriend1721994/zalos
+nix run github:ngnsusinn/zalos
+nix profile install github:ngnsusinn/zalos
 ```
 
 ### AppImage (di động, glibc ≥ 2.35)
 ```bash
 ARCH=$(uname -m)
-URL=$(curl -fsSL https://api.github.com/repos/cpfriend1721994/zalos/releases/latest | grep -o "https://[^\"]*-${ARCH}\.AppImage" | head -1)
+URL=$(curl -fsSL https://api.github.com/repos/ngnsusinn/zalos/releases/latest | grep -o "https://[^\"]*-${ARCH}\.AppImage" | head -1)
 wget -O Zalos.AppImage "$URL"
 chmod +x Zalos.AppImage
 ./Zalos.AppImage
@@ -192,7 +192,7 @@ Mã nguồn: [Qt 6.12.1](https://download.qt.io/official_releases/qt/6.12/6.12.1
 Quá trình build chạy trong container, nên chỉ cần `docker` (hoặc `podman`) kèm Compose và Git.
 
 ```bash
-git clone https://github.com/cpfriend1721994/zalos.git
+git clone https://github.com/ngnsusinn/zalos.git
 cd zalos
 
 docker compose run --rm build
@@ -203,7 +203,7 @@ docker compose run --rm package-appimage
 
 Tệp AppImage được ghi vào `dist/`. Các gói `.deb`, `.rpm`, Snap và Nix do CI build khi đẩy tag phiên bản.
 
-Đẩy một tag theo chuẩn semantic (`git tag v1.5.4 && git push origin v1.5.4 sẽ build toàn bộ gói. GitHub Release, kho APT/DNF, Snap store và cập nhật Flathub chỉ được phát hành khi mọi job đóng gói đều thành công.
+Đẩy một tag theo chuẩn semantic (`git tag v1.5.5 && git push origin v1.5.5 sẽ build toàn bộ gói. GitHub Release, kho APT/DNF, Snap store và cập nhật Flathub chỉ được phát hành khi mọi job đóng gói đều thành công.
 
 Xem [CONTRIBUTING.md](CONTRIBUTING.md) để biết quy trình đóng góp.
 

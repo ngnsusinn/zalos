@@ -1,5 +1,6 @@
 #include "epoch_time.h"
 #include "zalo_client_internal.h"
+#include "deep_link.h"
 #include "platform/app_settings.h"
 #include "bank_catalog.h"
 #include "vietqr.h"
@@ -2238,6 +2239,22 @@ void ZaloClient::refreshLinkedDevices(bool force) {
 void ZaloClient::scanAndOpenUrl(const QString& url) {
     const QString trimmed = url.trimmed();
     if (trimmed.isEmpty()) return;
+    if (UrlPolicy::isLocalReference(trimmed)) {
+        emit notice(L("Liên kết không hợp lệ.", "This link is not valid."));
+        return;
+    }
+    if (GroupAdmin::isGroupLink(trimmed)) {
+        m_groupAdmin->openJoin(trimmed);
+        return;
+    }
+    if (const DeepLink link = DeepLink::parse(QUrl::fromUserInput(trimmed).toString()); link.isValid()) {
+        runDeepLink(link);
+        return;
+    }
+    if (isAppOnlyLink(trimmed)) {
+        emit appOnlyLinkRequested(trimmed, QString(), QString());
+        return;
+    }
     if (!m_isLoggedIn || !m_apiClient->session()) {
         openExternalUrl(trimmed);
         return;
